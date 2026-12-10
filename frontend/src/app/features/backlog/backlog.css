@@ -1,0 +1,275 @@
+.backlog-container {
+  padding: 30px;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #172b4d;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.page-header h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.page-header p {
+  color: #64748b;
+  margin: 0;
+}
+
+.issue-count {
+  background: #e8f0fe;
+  color: #2563eb;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.table-container {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 16px;
+  font-size: 13px;
+}
+
+td {
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+tr:hover td {
+  background: #f8fafc;
+}
+
+.issue-key {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.priority,
+.status {
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.high {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.critical {
+  background: #fecaca;
+  color: #991b1b;
+}
+
+.medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.todo {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.in_progress {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.error-message {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 15px;
+  border-radius: 6px;
+}
+.sprint-section {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.sprint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.sprint-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.sprint-header span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.active-header {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.planned-header {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.backlog-header {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.completed-header {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.issue-row {
+  display: grid;
+  grid-template-columns: 90px minmax(160px, 2fr) 80px 90px 50px 140px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.issue-row:last-child {
+  border-bottom: none;
+}
+
+.issue-row:hover {
+  background: #f8fafc;
+}
+
+.issue-title {
+  font-weight: 500;
+}
+
+.empty-message {
+  padding: 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  .issue-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.filter-container {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.filter-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  font-size: 14px;
+  color: #172b4d;
+  outline: none;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  border-color: #2563eb;
+}
+
+.reset-btn {
+  padding: 11px 16px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.reset-btn:hover {
+  background: #e2e8f0;
+}
+
+.filter-count {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+.create-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-btn:hover {
+  background: #1d4ed8;
+}

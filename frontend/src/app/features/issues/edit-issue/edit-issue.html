@@ -1,0 +1,202 @@
+<div class="modal-overlay">
+
+  <div class="modal-container"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="edit-heading">
+
+    <div class="modal-header">
+
+      <h2 id="edit-heading">
+        Edit Issue — {{ issue().key }}
+      </h2>
+
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Close form"
+        [disabled]="isSubmitting()"
+        (click)="cancel()">
+        &times;
+      </button>
+
+    </div>
+
+    <form
+      [formGroup]="editForm"
+      (ngSubmit)="onSubmit()">
+
+      <!-- Title -->
+
+      <div class="form-group">
+
+        <label>Issue Title *</label>
+
+        <input
+          type="text"
+          formControlName="title"
+        />
+
+        @if (
+          editForm.controls.title.invalid &&
+          editForm.controls.title.touched
+        ) {
+
+          <small class="error-text">
+            Enter a valid title up to 200 characters.
+          </small>
+
+        }
+
+      </div>
+
+      <!-- Description -->
+
+      <div class="form-group">
+
+        <label>Description</label>
+
+        <textarea
+          rows="4"
+          formControlName="description">
+        </textarea>
+
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Type -->
+
+        <div class="form-group">
+
+          <label>Issue Type</label>
+
+          <select formControlName="type">
+
+            <option value="STORY">Story</option>
+            <option value="TASK">Task</option>
+            <option value="BUG">Bug</option>
+
+          </select>
+
+        </div>
+
+        <!-- Priority -->
+
+        <div class="form-group">
+
+          <label>Priority</label>
+
+          <select formControlName="priority">
+
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+
+          </select>
+
+        </div>
+
+        <!-- Status -->
+
+        <div class="form-group">
+
+          <label>Status</label>
+
+          <select formControlName="status">
+
+            <option value="TODO">To Do</option>
+
+            <option value="IN_PROGRESS">
+              In Progress
+            </option>
+
+            <option value="DONE">Done</option>
+
+          </select>
+
+        </div>
+
+        <!-- Story Points -->
+
+        <div class="form-group">
+
+          <label>Story Points</label>
+
+          <select formControlName="story_points">
+
+            <option [ngValue]="null">Not estimated</option>
+            <option [ngValue]="1">1</option>
+            <option [ngValue]="2">2</option>
+            <option [ngValue]="3">3</option>
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="8">8</option>
+            <option [ngValue]="13">13</option>
+
+          </select>
+
+        </div>
+
+        <!-- Assignee -->
+
+        <div class="form-group">
+
+          <label>Assignee</label>
+
+          <select formControlName="assignee_id">
+
+            <option [ngValue]="null">
+              Unassigned
+            </option>
+
+            @for (member of assignees(); track member.id) {
+
+              <option [ngValue]="member.id">
+                {{ member.name }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+      </div>
+
+      @if (errorMessage()) {
+
+        <p class="error-text">
+          {{ errorMessage() }}
+        </p>
+
+      }
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isSubmitting()"
+          (click)="cancel()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="editForm.invalid || isSubmitting()">
+
+          {{ isSubmitting() ? 'Saving...' : 'Save Changes' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

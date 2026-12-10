@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+.angular/
+coverage/
+
+# Logs
+*.log
+
+# Editor settings
+.vscode/
+
+# Backup files
+prisma-migrations-int-backup/
+
+# Temporary testing files
+testMembership.js
+
+# Operating system files
+.DS_Store
+Thumbs.db
