@@ -1,78 +1,57 @@
-* {
-  box-sizing: border-box;
-}
 
 .success-container {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  background: #f2efff;
   padding: 20px;
-  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-  font-family: Arial, sans-serif;
 }
 
 .success-card {
   width: 100%;
-  max-width: 450px;
-  padding: 45px 35px;
-  background: #ffffff;
-  border-radius: 16px;
+  max-width: 650px;
+  background: white;
+  padding: 50px 30px;
+  border-radius: 18px;
   text-align: center;
-  box-shadow: 0 12px 40px rgba(31, 41, 55, 0.10);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 
 .success-icon {
-  width: 75px;
-  height: 75px;
-  margin: 0 auto 22px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100px;
+  height: 100px;
+  line-height: 100px;
   border-radius: 50%;
-  background: #dcfce7;
-  color: #16a34a;
-  font-size: 42px;
+  background: #28b46b;
+  color: white;
+  font-size: 65px;
   font-weight: bold;
+  margin: 0 auto 25px;
 }
 
 .success-card h1 {
-  color: #1e1b4b;
-  font-size: 27px;
-  margin-bottom: 12px;
+  color: #28a568;
+  font-size: 32px;
+  margin-bottom: 20px;
 }
 
 .success-card p {
-  color: #6b7280;
-  font-size: 15px;
-  line-height: 1.7;
-  margin-bottom: 28px;
+  color: #444;
+  font-size: 18px;
+  margin-bottom: 30px;
 }
 
-.success-button {
-  width: 100%;
-  height: 48px;
-  border: none;
-  border-radius: 8px;
-  background: #4f46e5;
+.success-card button {
+  background: #633be5;
   color: white;
-  font-size: 15px;
-  font-weight: 600;
+  border: none;
+  padding: 15px 35px;
+  border-radius: 10px;
+  font-size: 17px;
   cursor: pointer;
 }
 
-.success-button:hover {
-  background: #4338ca;
-}
-
-.success-footer {
-  margin-top: 28px;
-  color: #9ca3af;
-  font-size: 12px;
-}
-
-@media (max-width: 480px) {
-  .success-card {
-    padding: 35px 22px;
-  }
+.success-card button:hover {
+  background: #4d29c4;
 }

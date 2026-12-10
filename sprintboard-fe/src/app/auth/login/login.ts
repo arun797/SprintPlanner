@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -11,31 +11,44 @@ import { AuthService } from '../../services/auth';
   styleUrl: './login.css'
 })
 export class Login {
-  private authService = inject(AuthService);
+
+  private http = inject(HttpClient);
   private router = inject(Router);
 
   email = '';
   password = '';
+
   errorMessage = '';
 
-  onLogin(): void {
-    this.errorMessage = '';
+  onLogin() {
 
-    this.authService.login({
+    const loginData = {
       email: this.email,
       password: this.password
-    }).subscribe({
+    };
+
+    this.http.post<any>(
+      'http://localhost:5000/api/auth/login',
+      loginData
+    ).subscribe({
+
       next: (response) => {
-        console.log('Login successful:', response);
+        console.log('Login response:', response);
+
+        localStorage.setItem('token', response.data.token);
 
         this.router.navigate(['/success'], {
           queryParams: { type: 'login' }
         });
       },
+
       error: (error) => {
+        console.error('Login error:', error);
+
         this.errorMessage =
           error.error?.message || 'Login failed. Please try again.';
       }
+
     });
   }
 }

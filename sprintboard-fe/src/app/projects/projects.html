@@ -1,0 +1,176 @@
+<div class="projects-container">
+
+  <main class="projects-content">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+      <div>
+        <h1>My Projects</h1>
+        <p>Create and manage your projects.</p>
+      </div>
+
+      <button class="create-btn" (click)="openForm()">
+        + Create Project
+      </button>
+    </div>
+
+    <!-- Success Message -->
+    @if (successMessage) {
+      <div class="success-message">
+        {{ successMessage }}
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Create Project Form -->
+    @if (showForm) {
+      <div class="project-form">
+
+        <h2>Create New Project</h2>
+
+        <form (ngSubmit)="saveProject()">
+
+          <div class="form-group">
+            <label>Project Name</label>
+            <input
+              type="text"
+              name="projectName"
+              [(ngModel)]="projectName"
+              placeholder="Enter project name"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label>Project Key</label>
+            <input
+              type="text"
+              name="projectKey"
+              [(ngModel)]="projectKey"
+              placeholder="Example: SB"
+              minlength="2"
+              maxlength="5"
+              pattern="[A-Za-z]{2,5}"
+              required>
+            <small>Use 2 to 5 English letters.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea
+              name="description"
+              [(ngModel)]="description"
+              placeholder="Enter project description"
+              rows="3">
+            </textarea>
+          </div>
+
+          <div class="form-buttons">
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="cancelForm()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="isSaving">
+              {{ isSaving ? 'Saving...' : 'Save Project' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    }
+
+    <!-- Projects List -->
+    <section class="project-section">
+
+      <div class="section-heading">
+        <h2>All Projects</h2>
+        <span>{{ projects.length }} Projects</span>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading-message">
+          Loading projects...
+        </div>
+      }
+
+      @if (!isLoading && errorMessage && projects.length === 0) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (!isLoading && !errorMessage && projects.length === 0) {
+        <div class="empty-message">
+          <h3>No projects available yet</h3>
+          <p>Create your first project to get started.</p>
+        </div>
+      }
+
+      @if (!isLoading && projects.length > 0) {
+
+        <div class="project-grid">
+
+          @for (project of projects; track project.id) {
+
+            <div class="project-card">
+
+              <div class="project-card-header">
+
+                <div class="project-icon">
+                  {{ project.key.substring(0, 1) }}
+                </div>
+
+                <span class="project-key">
+                  {{ project.key }}
+                </span>
+
+              </div>
+
+              <h3>{{ project.name }}</h3>
+
+              <p class="project-description">
+                {{ project.description || 'No description available.' }}
+              </p>
+
+              <div class="project-card-footer">
+
+                <span>
+                  {{ project._count?.project_members || 0 }} Members
+                </span>
+
+                <span>
+                  {{ project._count?.issues || 0 }} Issues
+                </span>
+
+              </div>
+
+              <button
+                class="view-project-btn"
+                [routerLink]="['/projects', project.id]">
+                View Project →
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+      }
+
+    </section>
+
+  </main>
+
+</div>
+

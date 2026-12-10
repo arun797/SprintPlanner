@@ -1,5 +1,5 @@
 
-import prisma from "../config/prisma.js";
+import prisma from "../config/db.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -7,9 +7,7 @@ import jwt from "jsonwebtoken";
 export const signupUser = async (name, email, password) => {
 
   const existingUser = await prisma.users.findUnique({
-    where: {
-      email
-    }
+    where: { email }
   });
 
   if (existingUser) {
@@ -33,19 +31,14 @@ export const signupUser = async (name, email, password) => {
     }
   });
 
-  return {
-    ...user,
-    id: user.id.toString()
-  };
+  return user;
 };
 
 // LOGIN
 export const loginUser = async (email, password) => {
 
   const user = await prisma.users.findUnique({
-    where: {
-      email
-    }
+    where: { email }
   });
 
   if (!user) {
@@ -61,18 +54,10 @@ export const loginUser = async (email, password) => {
     throw new Error("Invalid email or password");
   }
 
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not configured");
-  }
-
   const token = jwt.sign(
-    {
-      sub: user.id.toString()
-    },
+    { sub: user.id.toString() },
     process.env.JWT_SECRET,
-    {
-      expiresIn: process.env.JWT_EXPIRES_IN || "1d"
-    }
+    { expiresIn: "1d" }
   );
 
   return {

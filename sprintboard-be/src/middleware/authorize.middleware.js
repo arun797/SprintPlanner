@@ -1,4 +1,3 @@
-
 const authorize = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.userId) {
@@ -8,10 +7,12 @@ const authorize = (...allowedRoles) => {
       });
     }
 
-    if (!allowedRoles.includes(req.userRole)) {
+    const userRole = req.userRole;
+
+    if (!allowedRoles.includes(userRole)) {
       return res.status(403).json({
         success: false,
-        message: "You do not have permission"
+        message: "You do not have permission to perform this action"
       });
     }
 
