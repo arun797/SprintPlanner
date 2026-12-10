@@ -1,9 +1,18 @@
 import express from "express";
 import cors from "cors";
 
+// Authentication middleware
+import authenticate from "./middleware/auth.middleware.js";
+
+// Existing routes
+import authRoutes from "./routes/auth.routes.js";
 import issueRoutes from "./routes/issue.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
-import authRoutes from "./routes/auth.routes.js";
+
+// Intern C routes
+import sprintRoutes from "./routes/sprint.routes.js";
+import boardRoutes from "./routes/board.routes.js";
+import reportRoutes from "./routes/report.routes.js";
 
 const app = express();
 
@@ -14,7 +23,7 @@ app.set("json replacer", (key, value) => {
         : value;
 });
 
-// Middleware
+// Global middleware
 app.use(cors());
 app.use(express.json());
 
@@ -26,14 +35,19 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Authentication Routes
+// Authentication routes
 app.use("/api/auth", authRoutes);
 
-// Issues and Backlog Routes
+// Intern B - Issues and Backlog
 app.use("/api", issueRoutes);
 
-// Comments Routes
+// Intern B - Comments
 app.use("/api", commentRoutes);
+
+// Intern C - Sprints, Board and Reports
+app.use("/api", authenticate, sprintRoutes);
+app.use("/api", authenticate, boardRoutes);
+app.use("/api", authenticate, reportRoutes);
 
 // 404 Error Handler
 app.use((req, res) => {

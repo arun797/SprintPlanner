@@ -1,0 +1,45 @@
+<div class="success-container">
+
+  <div class="success-card">
+
+    <div class="success-icon">
+      &#10003;
+    </div>
+
+    @if (successType === 'signup') {
+
+      <h1>Account Created!</h1>
+
+      <p>
+        Your SprintBoard account has been created successfully.
+        You can now login to continue.
+      </p>
+
+      <button class="success-button"
+              (click)="goToLogin()">
+        Go to Login
+      </button>
+
+    } @else {
+
+      <h1>Login Successful!</h1>
+
+      <p>
+        Welcome to SprintBoard!
+        You have successfully logged in.
+      </p>
+
+      <button class="success-button"
+              (click)="goToDashboard()">
+        Go to Workspace
+      </button>
+
+    }
+
+    <div class="success-footer">
+      SprintBoard | Agile Project Management System
+    </div>
+
+  </div>
+
+</div>

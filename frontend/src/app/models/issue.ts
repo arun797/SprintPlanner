@@ -1,3 +1,9 @@
+export interface IssueUser {
+  id: string;
+  name: string;
+  avatar_color: string | null;
+}
+
 export interface Issue {
   id: string;
   project_id: string;
@@ -30,17 +36,9 @@ export interface Issue {
     name: string;
   };
 
-  assignee: {
-    id: string;
-    name: string;
-    avatar_color: string | null;
-  } | null;
+  assignee: IssueUser | null;
 
-  reporter: {
-    id: string;
-    name: string;
-    avatar_color: string | null;
-  };
+  reporter: IssueUser;
 
   sprint: {
     id: string;
@@ -48,7 +46,10 @@ export interface Issue {
     state: string;
   } | null;
 
+  // Intern C assignee relationship
+  users_issues_assignee_idTousers?: IssueUser | null;
 }
+
 export interface CreateIssuePayload {
   title: string;
   description: string | null;
@@ -57,6 +58,7 @@ export interface CreateIssuePayload {
   story_points: number | null;
   assignee_id: string | null;
 }
+
 export interface UpdateIssuePayload {
   title?: string;
   description?: string | null;
@@ -65,4 +67,7 @@ export interface UpdateIssuePayload {
   status?: 'TODO' | 'IN_PROGRESS' | 'DONE';
   story_points?: number | null;
   assignee_id?: string | null;
+
+  // Sprint assignment
+  sprint_id?: string | null;
 }

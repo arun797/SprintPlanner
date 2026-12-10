@@ -1,0 +1,321 @@
+
+<div class="reports-page">
+
+  <!-- Header -->
+  <header class="reports-header">
+    <div>
+      <div class="breadcrumb">
+        PROJECT MANAGEMENT <span>/</span> REPORTS
+      </div>
+
+      <h1>Sprint Reports</h1>
+      <p>Track sprint performance, team progress and completed work.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="refreshReports()"
+            [disabled]="loadingHistory || loadingReport">
+      ↻ Refresh Reports
+    </button>
+  </header>
+
+  <!-- Loading History -->
+  <div class="loading-state" *ngIf="loadingHistory">
+    Loading sprint reports...
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" *ngIf="errorMessage">
+    <strong>Unable to load reports</strong>
+    <p>{{ errorMessage }}</p>
+    <button (click)="refreshReports()">Try Again</button>
+  </div>
+
+  <ng-container *ngIf="!loadingHistory && !errorMessage">
+
+    <!-- Sprint Selector -->
+    <section class="report-filter"
+             *ngIf="sprintHistory.length > 0">
+
+      <div>
+        <span class="filter-label">SELECT SPRINT</span>
+        <h2>Performance Overview</h2>
+      </div>
+
+      <select
+        [value]="selectedSprintId"
+        (change)="onSprintChange($any($event.target).value)">
+
+        <option
+          *ngFor="let item of sprintHistory"
+          [value]="item.sprint?.id || item.sprint_id || item.id">
+          {{ getSprintName(item) }}
+        </option>
+
+      </select>
+
+    </section>
+
+    <!-- Report Loading -->
+    <div class="loading-state" *ngIf="loadingReport">
+      Loading selected sprint report...
+    </div>
+
+    <ng-container *ngIf="report && !loadingReport">
+
+      <!-- Sprint Details -->
+      <section class="sprint-banner">
+
+        <div class="sprint-banner-main">
+          <span class="banner-label">SPRINT REPORT</span>
+
+          <h2>{{ report.sprint.name }}</h2>
+
+          <p>
+            {{ report.sprint.goal || 'Sprint performance summary' }}
+          </p>
+
+          <div class="sprint-dates">
+            <span *ngIf="report.sprint.start_date">
+              Start: {{ report.sprint.start_date | date:'mediumDate' }}
+            </span>
+
+            <span *ngIf="report.sprint.end_date">
+              End: {{ report.sprint.end_date | date:'mediumDate' }}
+            </span>
+
+            <span class="sprint-status" *ngIf="report.sprint.state">
+              {{ report.sprint.state }}
+            </span>
+          </div>
+        </div>
+
+        <div class="completion-box">
+          <span>COMPLETION RATE</span>
+          <strong>{{ completionPercentage }}%</strong>
+
+          <div class="completion-track">
+            <div class="completion-fill"
+                 [style.width.%]="completionPercentage">
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="report-summary">
+
+        <div class="summary-card">
+          <div class="summary-icon total-icon">▤</div>
+          <div>
+            <span>Total Issues</span>
+            <h3>{{ report.summary.totalIssues }}</h3>
+            <small>Issues in this sprint</small>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon completed-icon">✓</div>
+          <div>
+            <span>Completed Issues</span>
+            <h3>{{ report.summary.completedIssues }}</h3>
+            <small>Successfully completed</small>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon incomplete-icon">◷</div>
+          <div>
+            <span>Incomplete Issues</span>
+            <h3>{{ report.summary.incompleteIssues }}</h3>
+            <small>Remaining work</small>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-icon points-icon">★</div>
+          <div>
+            <span>Planned Story Points</span>
+            <h3>{{ plannedStoryPoints }}</h3>
+            <small>Estimated sprint effort</small>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Story Point Progress -->
+      <section class="points-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Story Point Progress</h2>
+            <p>Planned work compared with completed work.</p>
+          </div>
+        </div>
+
+        <div class="points-content">
+
+          <div class="points-main">
+            <div class="points-numbers">
+              <div>
+                <span class="points-label">Completed</span>
+                <strong>{{ completedStoryPoints }} SP</strong>
+              </div>
+
+              <div>
+                <span class="points-label">Remaining</span>
+                <strong>{{ incompleteStoryPoints }} SP</strong>
+              </div>
+
+              <div>
+                <span class="points-label">Planned</span>
+                <strong>{{ plannedStoryPoints }} SP</strong>
+              </div>
+            </div>
+
+            <div class="points-track">
+              <div class="points-fill"
+                   [style.width.%]="plannedStoryPoints > 0
+                     ? (completedStoryPoints / plannedStoryPoints) * 100
+                     : 0">
+              </div>
+            </div>
+
+            <div class="points-legend">
+              <span><i class="legend-completed"></i> Completed points</span>
+              <span><i class="legend-remaining"></i> Remaining points</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Issue Lists -->
+      <section class="issue-reports">
+
+        <!-- Completed Issues -->
+        <div class="issue-report-panel">
+
+          <div class="panel-heading">
+            <div>
+              <span class="panel-indicator completed-indicator"></span>
+              <h2>Completed Issues</h2>
+            </div>
+
+            <span class="panel-count">{{ completedIssues.length }}</span>
+          </div>
+
+          <div class="issue-table-wrap" *ngIf="completedIssues.length > 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>ISSUE</th>
+                  <th>TYPE</th>
+                  <th>ASSIGNEE</th>
+                  <th>STORY POINTS</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let issue of completedIssues">
+                  <td>
+                    <div class="issue-name">
+                      <strong>#{{ issue.number || issue.id }}</strong>
+                      <span>{{ issue.title }}</span>
+                    </div>
+                  </td>
+
+                  <td>{{ issue.type || '-' }}</td>
+
+                  <td>
+                    <div class="table-assignee">
+                      <span class="avatar">
+                        {{ getInitials(issue.users_issues_assignee_idTousers?.name) }}
+                      </span>
+
+                      {{ issue.users_issues_assignee_idTousers?.name || 'Unassigned' }}
+                    </div>
+                  </td>
+
+                  <td>{{ issue.story_points || 0 }} SP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-list" *ngIf="completedIssues.length === 0">
+            No completed issues found.
+          </div>
+
+        </div>
+
+        <!-- Incomplete Issues -->
+        <div class="issue-report-panel">
+
+          <div class="panel-heading">
+            <div>
+              <span class="panel-indicator incomplete-indicator"></span>
+              <h2>Incomplete Issues</h2>
+            </div>
+
+            <span class="panel-count">{{ incompleteIssues.length }}</span>
+          </div>
+
+          <div class="issue-table-wrap" *ngIf="incompleteIssues.length > 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>ISSUE</th>
+                  <th>TYPE</th>
+                  <th>PRIORITY</th>
+                  <th>STORY POINTS</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let issue of incompleteIssues">
+                  <td>
+                    <div class="issue-name">
+                      <strong>#{{ issue.number || issue.id }}</strong>
+                      <span>{{ issue.title }}</span>
+                    </div>
+                  </td>
+
+                  <td>{{ issue.type || '-' }}</td>
+
+                  <td>
+                    <span class="priority"
+                          [ngClass]="getPriorityClass(issue.priority)">
+                      {{ issue.priority || 'NORMAL' }}
+                    </span>
+                  </td>
+
+                  <td>{{ issue.story_points || 0 }} SP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-list" *ngIf="incompleteIssues.length === 0">
+            No incomplete issues found.
+          </div>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+    <!-- No Sprint Reports -->
+    <section class="empty-reports"
+             *ngIf="sprintHistory.length === 0 && !loadingHistory">
+      <div class="empty-icon">▤</div>
+      <h2>No Sprint Reports Available</h2>
+      <p>Complete or create sprint reports to view performance analytics here.</p>
+    </section>
+
+  </ng-container>
+
+</div>
