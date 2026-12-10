@@ -1,105 +1,51 @@
-<div class="auth-container">
 
-  <div class="auth-card">
+<div class="signup-container">
+  <div class="signup-card">
 
-    <div class="brand-section">
-      <div class="brand-icon">S</div>
-      <h1>SprintBoard</h1>
-      <p>Agile Project Management System</p>
-    </div>
-
-    <div class="form-heading">
-      <h2>Create Account</h2>
-      <p>Sign up to get started with SprintBoard.</p>
-    </div>
+    <h1>SprintBoard</h1>
+    <p class="subtitle">Create your account</p>
 
     @if (errorMessage) {
-      <div class="error-message">
-        {{ errorMessage }}
-      </div>
+      <p class="error-message">{{ errorMessage }}</p>
     }
 
-    <form (ngSubmit)="onSignup()" #signupForm="ngForm">
+    <form (ngSubmit)="onSignup()">
 
-      <div class="form-group">
-        <label for="fullName">Full Name</label>
+      <label>Full Name</label>
+      <input
+        type="text"
+        name="fullName"
+        [(ngModel)]="fullName"
+        placeholder="Enter your full name"
+        required
+      />
 
-        <input
-          type="text"
-          id="fullName"
-          name="fullName"
-          [(ngModel)]="fullName"
-          placeholder="Enter your full name"
-          required
-          #nameField="ngModel"
-        />
+      <label>Email Address</label>
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email"
+        required
+      />
 
-        @if (nameField.invalid && nameField.touched) {
-          <small class="field-error">
-            Full name is required.
-          </small>
-        }
-      </div>
+      <label>Password</label>
+      <input
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        placeholder="Enter your password"
+        required
+      />
 
-      <div class="form-group">
-        <label for="email">Email Address</label>
-
-        <input
-          type="email"
-          id="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="Enter your email"
-          required
-          email
-          #emailField="ngModel"
-        />
-
-        @if (emailField.invalid && emailField.touched) {
-          <small class="field-error">
-            Please enter a valid email address.
-          </small>
-        }
-      </div>
-
-      <div class="form-group">
-        <label for="password">Password</label>
-
-        <input
-          type="password"
-          id="password"
-          name="password"
-          [(ngModel)]="password"
-          placeholder="Create a password"
-          required
-          minlength="6"
-          #passwordField="ngModel"
-        />
-
-        @if (passwordField.invalid && passwordField.touched) {
-          <small class="field-error">
-            Password must contain at least 6 characters.
-          </small>
-        }
-      </div>
-
-      <button
-        type="submit"
-        class="auth-button"
-        [disabled]="signupForm.invalid"
-      >
-        Create Account
-      </button>
+      <button type="submit">Sign Up</button>
 
     </form>
 
-    <div class="auth-footer">
-      <p>
-        Already have an account?
-        <a routerLink="/login">Login</a>
-      </p>
-    </div>
+    <p>
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
 
   </div>
-
 </div>

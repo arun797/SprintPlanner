@@ -1,0 +1,168 @@
+
+.members-container {
+  padding: 30px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-header h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 26px;
+}
+
+.page-header p {
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.add-member-card,
+.members-card {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.add-member-card h3,
+.members-card h3 {
+  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.add-member-form {
+  display: flex;
+  gap: 12px;
+}
+
+.add-member-form input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+}
+
+.add-member-form input:focus {
+  border-color: #2563eb;
+}
+
+.add-member-form button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-member-form button:hover {
+  background: #1d4ed8;
+}
+
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.member-info strong {
+  color: #1e293b;
+}
+
+.member-info p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+.member-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.role {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.remove-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 8px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: #fecaca;
+}
+
+.success-message {
+  color: #15803d;
+  margin-bottom: 15px;
+}
+
+.error-message {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+  .members-container {
+    padding: 15px;
+  }
+
+  .add-member-form {
+    flex-direction: column;
+  }
+
+  .member-row {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}

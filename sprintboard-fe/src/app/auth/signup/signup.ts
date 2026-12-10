@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-signup',
@@ -11,7 +11,8 @@ import { AuthService } from '../../services/auth';
   styleUrl: './signup.css'
 })
 export class Signup {
-  private authService = inject(AuthService);
+
+  private http = inject(HttpClient);
   private router = inject(Router);
 
   fullName = '';
@@ -19,25 +20,34 @@ export class Signup {
   password = '';
   errorMessage = '';
 
-  onSignup(): void {
-    this.errorMessage = '';
+  onSignup() {
 
-    this.authService.signup({
+    const signupData = {
       name: this.fullName,
       email: this.email,
       password: this.password
-    }).subscribe({
+    };
+
+    this.http.post<any>(
+      'http://localhost:5000/api/auth/signup',
+      signupData
+    ).subscribe({
+
       next: (response) => {
-        console.log('Signup successful:', response);
-        this.router.navigate(['/login']);
+        console.log('Signup response:', response);
+
+        this.router.navigate(['/success'], {
+          queryParams: { type: 'signup' }
+        });
       },
+
       error: (error) => {
+        console.error('Signup error:', error);
+
         this.errorMessage =
           error.error?.message || 'Registration failed. Please try again.';
       }
+
     });
-    this.router.navigate(['/success'], {
-  queryParams: { type: 'signup' }
-});
   }
 }

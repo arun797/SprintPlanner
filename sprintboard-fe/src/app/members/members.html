@@ -1,0 +1,65 @@
+
+<div class="members-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Project Members</h2>
+      <p>Manage your project team members</p>
+    </div>
+  </div>
+
+  <div class="add-member-card">
+    <h3>Add New Member</h3>
+
+    <div class="add-member-form">
+      <input
+        type="email"
+        [(ngModel)]="email"
+        placeholder="Enter Member Email"
+      />
+
+      <button (click)="addMember()">Add Member</button>
+    </div>
+  </div>
+
+  <p class="success-message" *ngIf="message">
+    {{ message }}
+  </p>
+
+  <p class="error-message" *ngIf="error">
+    {{ error }}
+  </p>
+
+  <div class="members-card">
+    <h3>Team Members</h3>
+
+    <div *ngIf="members.length === 0">
+      No members found.
+    </div>
+
+    <div class="member-row" *ngFor="let member of members">
+      <div class="member-info">
+        <div class="avatar">
+          {{ (member.user?.name || 'U').charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <strong>{{ member.user?.name || 'User' }}</strong>
+          <p>{{ member.user?.email || '' }}</p>
+        </div>
+      </div>
+
+      <div class="member-actions">
+        <span class="role">{{ member.role }}</span>
+
+        <button
+          class="remove-btn"
+          *ngIf="member.role !== 'ADMIN'"
+          (click)="removeMember(member.user?.id || member.user_id)">
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
