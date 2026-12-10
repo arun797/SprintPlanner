@@ -1,0 +1,217 @@
+
+<div class="backlog-page">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <span class="page-label">PROJECT MANAGEMENT</span>
+      <h1>Backlog</h1>
+      <p>Manage, organize and prioritize your project issues.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <div class="issue-count">
+        <span class="count-number">{{ issues.length }}</span>
+        <span>Total Issues</span>
+      </div>
+
+      <button
+        class="refresh-btn"
+        type="button"
+        (click)="refreshBacklog()">
+        ↻ Refresh
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-message">
+    ✓ {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="sprintError" class="error-message">
+    {{ sprintError }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="message">
+    Loading backlog...
+  </div>
+
+  <!-- Main Card -->
+  <div class="backlog-card" *ngIf="!loading">
+
+    <!-- Card Header -->
+    <div class="card-header">
+
+      <div>
+        <h2>Backlog Issues</h2>
+        <p>Issues waiting to be planned into a sprint</p>
+      </div>
+
+      <span class="total-badge">
+        {{ issues.length }} Issues
+      </span>
+
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="issues.length === 0" class="empty">
+
+      <div class="empty-icon">📋</div>
+
+      <h3>No issues available</h3>
+
+      <p>Your project backlog is currently empty.</p>
+
+    </div>
+
+    <!-- Issue List -->
+    <div class="issue-list">
+
+      <div
+        class="issue-row"
+        *ngFor="let issue of issues">
+
+        <!-- Issue Number -->
+        <div class="issue-id">
+          #{{ issue.number }}
+        </div>
+
+        <!-- Issue Details -->
+        <div class="issue-main">
+
+          <h3>{{ issue.title }}</h3>
+
+          <p>
+            {{ issue.description || 'No description available' }}
+          </p>
+
+        </div>
+
+        <!-- Issue Type -->
+        <div class="issue-type">
+
+          <span [ngClass]="issue.type.toLowerCase()">
+            {{ issue.type }}
+          </span>
+
+        </div>
+
+        <!-- Priority -->
+        <div class="priority">
+
+          <span
+            class="priority-badge"
+            [ngClass]="issue.priority.toLowerCase()">
+
+            {{ issue.priority }}
+
+          </span>
+
+        </div>
+
+        <!-- Story Points -->
+        <div class="story-points">
+
+          <strong>
+            {{ issue.story_points ?? '-' }}
+          </strong>
+
+          <small>Points</small>
+
+        </div>
+
+        <!-- Assignee -->
+        <div class="assignee">
+
+          <div class="avatar">
+            {{
+              issue.users_issues_assignee_idTousers?.name?.charAt(0)
+              || '?'
+            }}
+          </div>
+
+          <span>
+            {{
+              issue.users_issues_assignee_idTousers?.name
+              || 'Unassigned'
+            }}
+          </span>
+
+        </div>
+
+        <!-- Move to Sprint -->
+        <div class="move-section">
+
+          <select
+            [value]="selectedSprintIds[issue.id] || ''"
+            (change)="onSprintChange(issue.id, $event)"
+            [disabled]="sprintLoading || movingIssueId === issue.id">
+
+            <option value="">Select Sprint</option>
+
+            <option
+              *ngFor="let sprint of sprints"
+              [value]="sprint.id">
+
+              {{ sprint.name }} ({{ sprint.state }})
+
+            </option>
+
+          </select>
+
+          <button
+            type="button"
+            class="move-btn"
+            (click)="moveToSprint(issue)"
+            [disabled]="
+              !selectedSprintIds[issue.id] ||
+              movingIssueId === issue.id
+            ">
+
+            {{
+              movingIssueId === issue.id
+                ? 'Moving...'
+                : 'Move'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- No Available Sprints -->
+    <div
+      class="no-sprints"
+      *ngIf="
+        !sprintLoading &&
+        sprints.length === 0 &&
+        issues.length > 0
+      ">
+
+      No Planned or Active sprints available.
+      Create a sprint in Sprint Manager first.
+
+    </div>
+
+    <!-- Sprint Loading -->
+    <div *ngIf="sprintLoading" class="sprint-loading">
+      Loading available sprints...
+    </div>
+
+  </div>
+
+</div>

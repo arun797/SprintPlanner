@@ -1,0 +1,119 @@
+
+import prisma from "../config/prisma.js";
+
+// Get sprint completion summary
+export const getSprintReportService = async (sprintId) => {
+  const sprint = await prisma.sprints.findUnique({
+    where: {
+      id: BigInt(sprintId),
+    },
+    include: {
+      issues: {
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          story_points: true,
+        },
+      },
+    },
+  });
+
+  if (!sprint) {
+    return null;
+  }
+
+  const totalIssues = sprint.issues.length;
+
+  const completedIssues = sprint.issues.filter(
+    (issue) => issue.status === "DONE"
+  );
+
+  const incompleteIssues = sprint.issues.filter(
+    (issue) => issue.status !== "DONE"
+  );
+
+  const plannedStoryPoints = sprint.issues.reduce(
+    (total, issue) => total + (issue.story_points || 0),
+    0
+  );
+
+  const completedStoryPoints = completedIssues.reduce(
+    (total, issue) => total + (issue.story_points || 0),
+    0
+  );
+
+  const completionPercentage =
+    totalIssues === 0
+      ? 0
+      : Number(((completedIssues.length / totalIssues) * 100).toFixed(2));
+
+  return {
+    sprint: {
+      id: sprint.id,
+      name: sprint.name,
+      goal: sprint.goal,
+      state: sprint.state,
+      start_date: sprint.start_date,
+      end_date: sprint.end_date,
+      completed_at: sprint.completed_at,
+    },
+    summary: {
+      totalIssues,
+      completedIssues: completedIssues.length,
+      incompleteIssues: incompleteIssues.length,
+      plannedStoryPoints,
+      completedStoryPoints,
+      completionPercentage,
+    },
+    completedIssueList: completedIssues,
+    incompleteIssueList: incompleteIssues,
+  };
+};
+
+// Get completed sprint history of a project
+// Get completed sprint history of a project
+export const getCompletedSprintHistoryService = async (projectId) => {
+  const sprints = await prisma.sprints.findMany({
+    where: {
+      project_id: BigInt(projectId),
+      state: "COMPLETED",
+    },
+    include: {
+      sprintReports: true,
+    },
+    orderBy: {
+      completed_at: "desc",
+    },
+  });
+
+  return sprints.map((sprint) => {
+    const report = sprint.sprintReports;
+
+    return {
+      id: sprint.id,
+      name: sprint.name,
+      goal: sprint.goal,
+      start_date: sprint.start_date,
+      end_date: sprint.end_date,
+      completed_at: sprint.completed_at,
+
+      totalIssues: report?.total_issues ?? 0,
+      completedIssues: report?.completed_issues ?? 0,
+      incompleteIssues: report?.incomplete_issues ?? 0,
+
+      plannedStoryPoints: report?.planned_story_points ?? 0,
+      completedStoryPoints: report?.completed_story_points ?? 0,
+
+      completionPercentage:
+        report && report.total_issues > 0
+          ? Number(
+              (
+                (report.completed_issues / report.total_issues) *
+                100
+              ).toFixed(2)
+            )
+          : 0,
+    };
+  });
+};
