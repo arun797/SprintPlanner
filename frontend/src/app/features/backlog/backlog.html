@@ -1,0 +1,179 @@
+<section class="backlog-container">
+  <div class="page-header">
+    <div>
+      <h1>SprintBoard Backlog</h1>
+      <p>Manage and track your project issues.</p>
+      
+    </div>
+    <span class="issue-count">
+      Total Issues: {{ issues().length }}
+    </span>
+    <button type="button" class="create-btn"(click)="openCreateForm()">+ Create Issue</button>
+    @if (isCreateFormVisible()) {
+    <app-create-issue
+    [projectId]="projectId"
+    [assignees]="assignees()"
+    (closeForm)="closeCreateForm()"
+    (issueCreated)="onIssueCreated()"/>} 
+  </div>
+  <div class="filter-container">
+    
+  <!-- Search -->
+  <div class="filter-group">
+    <label>Search Issues</label>
+    <input
+      type="text"
+      placeholder="Search by title or key..."
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+    />
+  </div>
+  <!-- Priority -->
+  <div class="filter-group">
+    <label>Priority</label>
+    <select
+      [ngModel]="selectedPriority()"
+      (ngModelChange)="selectedPriority.set($event)"
+    >
+      <option value="ALL">All Priorities</option>
+      <option value="LOW">Low</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="HIGH">High</option>
+      <option value="CRITICAL">Critical</option>
+    </select>
+  </div>
+  <!-- Issue Type -->
+  <div class="filter-group">
+    <label>Issue Type</label>
+    <select
+      [ngModel]="selectedType()"
+      (ngModelChange)="selectedType.set($event)"
+    >
+      <option value="ALL">All Types</option>
+      <option value="STORY">Story</option>
+      <option value="TASK">Task</option>
+      <option value="BUG">Bug</option>
+    </select>
+  </div>
+  <!-- Assignee -->
+  <div class="filter-group">
+    <label>Assignee</label>
+    <select
+      [ngModel]="selectedAssignee()"
+      (ngModelChange)="selectedAssignee.set($event)"
+    >
+      <option value="ALL">All Assignees</option>
+      <option value="UNASSIGNED">Unassigned</option>
+      @for (member of assignees(); track member.id) {
+        <option [value]="member.id">
+          {{ member.name }}
+        </option>
+      }
+    </select>
+  </div>
+  <button
+    type="button"
+    class="reset-btn"
+    (click)="resetFilters()"
+  >
+    Reset Filters
+  </button>
+</div>
+<p class="filter-count">
+  Showing {{ filteredIssues().length }}
+  of {{ issues().length }} issues
+</p>
+  @if (isLoading()) {
+    <p>Loading issues...</p>
+  }
+  @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+    <button (click)="loadIssues()">Retry</button>
+  }
+  @if (!isLoading() && !errorMessage()) {
+    <!-- Active Sprint -->
+    <div class="sprint-section">
+      <div class="sprint-header active-header">
+        <h2>Active Sprint</h2>
+        <span>{{ activeSprintIssues().length }} Issues</span>
+      </div>
+      @for (issue of activeSprintIssues(); track issue.id) {
+        <div class="issue-row">
+          <span class="issue-key" [routerLink]="['/issues',issue.id]">{{ issue.key }}</span>
+          <span class="issue-title">{{ issue.title }}</span>
+          <span>{{ issue.type }}</span>
+          <span [class]="'priority ' + issue.priority.toLowerCase()">
+            {{ issue.priority }}
+          </span>
+          <span>{{ issue.story_points ?? '-' }}</span>
+          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
+        </div>
+      } @empty {
+        <p class="empty-message">No active sprint issues.</p>
+      }
+    </div>
+    <!-- Planned Sprint -->
+    <div class="sprint-section">
+      <div class="sprint-header planned-header">
+        <h2>Planned Sprint</h2>
+        <span>{{ plannedSprintIssues().length }} Issues</span>
+      </div>
+      @for (issue of plannedSprintIssues(); track issue.id) {
+        <div class="issue-row">
+          <span class="issue-key" [routerLink]="['/issues',issue.id]">{{ issue.key }}</span>
+          <span class="issue-title">{{ issue.title }}</span>
+          <span>{{ issue.type }}</span>
+          <span [class]="'priority ' + issue.priority.toLowerCase()">
+            {{ issue.priority }}
+          </span>
+          <span>{{ issue.story_points ?? '-' }}</span>
+          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
+        </div>
+      } @empty {
+        <p class="empty-message">No planned sprint issues.</p>
+      }
+    </div>
+    <!-- Backlog -->
+    <div class="sprint-section">
+      <div class="sprint-header backlog-header">
+        <h2>Backlog</h2>
+        <span>{{ backlogIssues().length }} Issues</span>
+      </div>
+      @for (issue of backlogIssues(); track issue.id) {
+        <div class="issue-row">
+          <span class="issue-key" [routerLink]="['/issues',issue.id]">{{ issue.key }}</span>
+          <span class="issue-title">{{ issue.title }}</span>
+          <span>{{ issue.type }}</span>
+          <span [class]="'priority ' + issue.priority.toLowerCase()">
+            {{ issue.priority }}
+          </span>
+          <span>{{ issue.story_points ?? '-' }}</span>
+          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
+        </div>
+      } @empty {
+        <p class="empty-message">No backlog issues.</p>
+      }
+    </div>
+    <!-- Completed Sprint -->
+    <div class="sprint-section">
+      <div class="sprint-header completed-header">
+        <h2>Completed Sprint</h2>
+        <span>{{ completedSprintIssues().length }} Issues</span>
+      </div>
+      @for (issue of completedSprintIssues(); track issue.id) {
+        <div class="issue-row">
+          <span class="issue-key" [routerLink]="['/issues',issue.id]">{{ issue.key }}</span>
+          <span class="issue-title">{{ issue.title }}</span>
+          <span>{{ issue.type }}</span>
+          <span [class]="'priority ' + issue.priority.toLowerCase()">
+            {{ issue.priority }}
+          </span>
+          <span>{{ issue.story_points ?? '-' }}</span>
+          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
+        </div>
+      } @empty {
+        <p class="empty-message">No completed sprint issues.</p>
+      }
+    </div>
+  }
+</section>
