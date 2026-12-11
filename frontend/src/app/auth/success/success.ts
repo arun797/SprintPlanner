@@ -29,6 +29,6 @@ export class Success {
 
   goToDashboard(): void {
 
-    this.router.navigate(['/projects', '1', 'backlog']);
+    this.router.navigate(['/dashboard']);
   }
 }

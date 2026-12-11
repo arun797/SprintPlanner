@@ -1,0 +1,165 @@
+
+<div class="details-container">
+
+  <div class="page-header">
+    <div>
+      <a routerLink="/projects" class="back-link">← Back to Projects</a>
+      <h1>Project Details</h1>
+      <p>View and manage your project information.</p>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="message">Loading project details...</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="success-message">{{ successMessage }}</div>
+  }
+
+  @if (project && !isLoading) {
+    <div class="details-card">
+
+      <div class="project-heading">
+        <div class="project-icon">
+          {{ project.name?.charAt(0) || 'P' }}
+        </div>
+
+        <div class="project-title">
+          <h2>{{ project.name }}</h2>
+          <span class="project-key">{{ project.key }}</span>
+        </div>
+
+        @if (!isEditing) {
+          <div class="action-buttons">
+            <button class="edit-btn" (click)="startEdit()">
+              Edit Project
+            </button>
+
+            <button class="delete-btn" (click)="deleteProject()">
+              Delete Project
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="divider"></div>
+      <div class="project-navigation">
+
+  <a [routerLink]="['/projects', projectId, 'members']">
+    Members
+  </a>
+
+  <a [routerLink]="['/projects', projectId, 'backlog']">
+    Backlog
+  </a>
+
+  <a [routerLink]="['/projects', projectId, 'sprints']">
+    Sprints
+  </a>
+
+  <a [routerLink]="['/projects', projectId, 'board']">
+    Board
+  </a>
+
+  <a [routerLink]="['/projects', projectId, 'reports']">
+    Reports
+  </a>
+
+</div>
+
+      @if (!isEditing) {
+
+        <div class="detail-item">
+          <label>Project Name</label>
+          <p>{{ project.name || 'Not available' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Project Key</label>
+          <p>{{ project.key || 'Not available' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Description</label>
+          <p>{{ project.description || 'No description added.' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Created At</label>
+          <p>
+            {{ project.created_at ? (project.created_at | date:'mediumDate') : 'Not available' }}
+          </p>
+        </div>
+
+      }
+
+      @if (isEditing) {
+
+        <h3 class="edit-heading">Edit Project Information</h3>
+
+        <form (ngSubmit)="saveProject()">
+
+          <div class="form-group">
+            <label>Project Name</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="editProject.name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+  <label>Project Key</label>
+
+  <input
+    type="text"
+    name="key"
+    [(ngModel)]="editProject.key"
+    readonly
+  />
+
+  <small>Project key cannot be changed after creation.</small>
+</div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea
+              name="description"
+              rows="4"
+              [(ngModel)]="editProject.description"
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? 'Saving...' : 'Save Changes' }}
+            </button>
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="cancelEdit()"
+            >
+              Cancel
+            </button>
+          </div>
+
+        </form>
+
+      }
+
+    </div>
+  }
+
+</div>
+

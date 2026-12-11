@@ -5,6 +5,7 @@ import {
   inject,
   ChangeDetectorRef
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { CommonModule } from '@angular/common';
 
@@ -32,13 +33,13 @@ import { Sprint } from '../../../models/sprint';
   styleUrl: './sprint-list.css'
 })
 export class SprintList implements OnInit {
-
+private route = inject(ActivatedRoute);
   private sprintService = inject(SprintService);
   private cdr = inject(ChangeDetectorRef);
   private fb = inject(FormBuilder);
 
   // Existing project ID
-  projectId = 1;
+  projectId = this.route.snapshot.paramMap.get('projectId')||'';
 
   sprints: Sprint[] = [];
 

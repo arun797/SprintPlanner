@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
-
+import projectRoutes from "./routes/project.routes.js";
+import memberRoutes from "./routes/member.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
 // Authentication middleware
 import authenticate from "./middleware/auth.middleware.js";
 
@@ -37,6 +39,10 @@ app.get("/api/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+// Intern A - Projects and Members
+app.use("/api/projects", projectRoutes);
+app.use("/api/projects", memberRoutes);
 
 // Intern B - Issues and Backlog
 app.use("/api", issueRoutes);

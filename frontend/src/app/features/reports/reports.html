@@ -222,22 +222,24 @@
                 <tr *ngFor="let issue of completedIssues">
                   <td>
                     <div class="issue-name">
-                      <strong>#{{ issue.number || issue.id }}</strong>
+                      <strong>{{ getIssueKey(issue) }}</strong>
                       <span>{{ issue.title }}</span>
                     </div>
                   </td>
 
                   <td>{{ issue.type || '-' }}</td>
+                    <td>
+  <div class="table-assignee">
 
-                  <td>
-                    <div class="table-assignee">
-                      <span class="avatar">
-                        {{ getInitials(issue.users_issues_assignee_idTousers?.name) }}
-                      </span>
+    <span class="avatar">
+      {{ getInitials(getAssigneeName(issue)) }}
+    </span>
 
-                      {{ issue.users_issues_assignee_idTousers?.name || 'Unassigned' }}
-                    </div>
-                  </td>
+    {{ getAssigneeName(issue) }}
+
+  </div>
+</td>
+                  
 
                   <td>{{ issue.story_points || 0 }} SP</td>
                 </tr>
@@ -278,7 +280,7 @@
                 <tr *ngFor="let issue of incompleteIssues">
                   <td>
                     <div class="issue-name">
-                      <strong>#{{ issue.number || issue.id }}</strong>
+                      <strong>{{ getIssueKey(issue) }}</strong>
                       <span>{{ issue.title }}</span>
                     </div>
                   </td>

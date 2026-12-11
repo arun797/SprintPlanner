@@ -1,4 +1,4 @@
-
+import { ActivatedRoute } from '@angular/router';
 import {
   Component,
   OnInit,
@@ -57,8 +57,9 @@ export class BoardComponent implements OnInit {
 
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
 
-  projectId = 1;
+  projectId = this.route.snapshot.paramMap.get('projectId') || '';
   private apiUrl = 'http://localhost:3000/api';
 
   sprint: BoardSprint | null = null;

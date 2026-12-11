@@ -19,25 +19,55 @@
 
       <p class="sidebar-heading">WORKSPACE</p>
 
-      <a routerLink="/projects/1/backlog"
+      <a routerLink="/dashboard"
          routerLinkActive="active">
-        Backlog
+        Dashboard
       </a>
 
-      <a routerLink="/sprints"
-         routerLinkActive="active">
-        Sprints
+      <a routerLink="/projects"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        Projects
       </a>
 
-      <a routerLink="/board"
-         routerLinkActive="active">
-        Board
-      </a>
+      @if (getProjectId(); as projectId) {
 
-      <a routerLink="/reports"
-         routerLinkActive="active">
-        Reports
-      </a>
+        <p class="sidebar-heading">
+          PROJECT WORKSPACE
+        </p>
+
+        <a [routerLink]="['/projects', projectId]"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }">
+          Project Details
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'members']"
+           routerLinkActive="active">
+          Members
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'backlog']"
+           routerLinkActive="active">
+          Backlog
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'sprints']"
+           routerLinkActive="active">
+          Sprints
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'board']"
+           routerLinkActive="active">
+          Board
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'reports']"
+           routerLinkActive="active">
+          Reports
+        </a>
+
+      }
 
       <div class="sidebar-footer">
         SprintBoard v1.0

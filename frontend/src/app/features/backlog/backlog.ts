@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -13,6 +14,7 @@ import { finalize } from 'rxjs';
 
 import { IssueService } from '../../services/issue';
 import { SprintService } from '../../services/sprint';
+import { MemberService } from '../../services/member.service';
 
 import { Issue } from '../../models/issue';
 import { Sprint } from '../../models/sprint';
@@ -28,8 +30,11 @@ import { CreateIssue } from '../issues/create-issue/create-issue';
 })
 export class Backlog implements OnInit {
 
+  // Dependency Injection
+
   private issueService = inject(IssueService);
   private sprintService = inject(SprintService);
+  private memberService = inject(MemberService);
   private route = inject(ActivatedRoute);
 
   projectId = '';
@@ -47,11 +52,14 @@ export class Backlog implements OnInit {
   sprintError = signal('');
 
   selectedSprintIds = signal<Record<string, string>>({});
-
   movingIssueId = signal<string | null>(null);
 
   successMessage = signal('');
   actionError = signal('');
+
+  // Project Members
+
+  assignees = signal<{ id: string; name: string }[]>([]);
 
   // Filter signals
 
@@ -70,29 +78,6 @@ export class Backlog implements OnInit {
       sprint.state === 'ACTIVE'
     )
   );
-
-  // Assignee list
-
-  assignees = computed(() => {
-
-    const members = new Map<string, string>();
-
-    this.issues().forEach(issue => {
-
-      if (issue.assignee) {
-        members.set(
-          issue.assignee.id,
-          issue.assignee.name
-        );
-      }
-
-    });
-
-    return Array.from(members, ([id, name]) => ({
-      id,
-      name
-    }));
-  });
 
   // Search and filters
 
@@ -164,13 +149,64 @@ export class Backlog implements OnInit {
     )
   );
 
+  // Component Initialization
+
   ngOnInit(): void {
 
     this.projectId =
-      this.route.snapshot.paramMap.get('projectId') || '1';
+      this.route.snapshot.paramMap.get('projectId') || '';
+
+    if (!this.projectId) {
+      this.errorMessage.set('Project ID not found');
+      return;
+    }
 
     this.loadIssues();
     this.loadSprints();
+    this.loadAssignees();
+  }
+
+  // Load all project members
+
+  loadAssignees(): void {
+
+    this.memberService.getMembers(this.projectId)
+      .subscribe({
+
+        next: (response) => {
+
+          const members = response.data || [];
+
+          this.assignees.set(
+            members.map(
+              (member: {
+                user: {
+                  id: string;
+                  name: string;
+                }
+              }) => ({
+                id: String(member.user.id),
+                name: member.user.name
+              })
+            )
+          );
+
+          console.log('Project Members:', this.assignees());
+        },
+
+        error: (error: HttpErrorResponse) => {
+
+          console.error('Failed to load members:', error);
+
+          this.assignees.set([]);
+
+          this.actionError.set(
+            error.error?.message ||
+            'Failed to load project members'
+          );
+        }
+
+      });
   }
 
   // Load all issues
@@ -198,6 +234,7 @@ export class Backlog implements OnInit {
             'Failed to fetch issues'
           );
         }
+
       });
   }
 
@@ -226,6 +263,7 @@ export class Backlog implements OnInit {
             'Failed to load sprints'
           );
         }
+
       });
   }
 
@@ -294,6 +332,7 @@ export class Backlog implements OnInit {
             'Unable to move issue to sprint'
           );
         }
+
       });
   }
 
@@ -340,6 +379,7 @@ export class Backlog implements OnInit {
             'Unable to move issue to backlog'
           );
         }
+
       });
   }
 
@@ -347,16 +387,23 @@ export class Backlog implements OnInit {
 
   refreshBacklog(): void {
 
+    if (!this.projectId) return;
+
     this.successMessage.set('');
     this.actionError.set('');
 
     this.loadIssues();
     this.loadSprints();
+    this.loadAssignees();
   }
 
   // Create issue form
 
   openCreateForm(): void {
+
+    if (!this.projectId) return;
+
+    this.loadAssignees();
     this.isCreateFormVisible.set(true);
   }
 

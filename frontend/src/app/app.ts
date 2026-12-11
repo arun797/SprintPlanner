@@ -37,9 +37,21 @@ export class App {
       !['/login', '/signup', '/success', '/'].includes(url);
   }
 
+  // Get project ID from current URL
+  getProjectId(): string | null {
+
+    const url = this.router.url.split('?')[0];
+
+    const match = url.match(/^\/projects\/(\d+)(?:\/|$)/);
+
+    return match ? match[1] : null;
+  }
+
   logout(): void {
 
     this.authService.logout();
+
+    localStorage.removeItem('selectedProjectId');
 
     this.router.navigate(['/login']);
   }
