@@ -90,7 +90,7 @@
 
             <!-- Edit Comment Form -->
 
-            @if (editingCommentId() === comment.id) {
+            @if (isCommentOwner(comment) && editingCommentId() === comment.id) {
 
               <form
                 class="edit-comment-form"
@@ -114,7 +114,6 @@
                     Cancel
 
                   </button>
-
                   <button
                     type="submit"
                     class="save-comment-btn"

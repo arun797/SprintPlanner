@@ -4,7 +4,9 @@
        aria-modal="true"
        aria-labelledby="create-issue-heading">
     <div class="modal-header">
-      <h2 id="create-issue-heading">Create Issue</h2>
+      <h2 id="create-issue-heading">
+        {{ mode() === 'backlog' ? 'Add Backlog Item' : 'Create Issue' }}
+      </h2>
       <button
         type="button"
         class="close-btn"
@@ -14,21 +16,20 @@
         &times;
       </button>
     </div>
-    <form
-      [formGroup]="issueForm"
-      (ngSubmit)="onSubmit()">
+    <form [formGroup]="issueForm" (ngSubmit)="onSubmit()">
       <!-- Title -->
       <div class="form-group">
-        <label>Issue Title *</label>
+        <label>
+          {{ mode() === 'backlog' ? 'Item Title' : 'Issue Title' }} *
+        </label>
         <input
           type="text"
           formControlName="title"
-          placeholder="Enter issue title"
-        />
-        @if (
-          issueForm.controls.title.invalid &&
-          issueForm.controls.title.touched
-        ) {
+          [placeholder]="mode() === 'backlog'
+            ? 'Enter backlog item title'
+            : 'Enter issue title'">
+        @if (issueForm.controls.title.invalid &&
+             issueForm.controls.title.touched) {
           <small class="error-text">
             Title is required and must not exceed 200 characters.
           </small>
@@ -40,15 +41,19 @@
         <textarea
           rows="4"
           formControlName="description"
-          placeholder="Describe the issue">
+          [placeholder]="mode() === 'backlog'
+            ? 'Describe the requirement'
+            : 'Describe the issue'">
         </textarea>
       </div>
       <div class="form-grid">
         <!-- Type -->
         <div class="form-group">
-          <label>Issue Type</label>
+          <label>
+            {{ mode() === 'backlog' ? 'Item Type' : 'Issue Type' }}
+          </label>
           <select formControlName="type">
-            <option value="STORY">Story</option>
+            <option value="STORY">User Story</option>
             <option value="TASK">Task</option>
             <option value="BUG">Bug</option>
           </select>
@@ -67,7 +72,7 @@
         <div class="form-group">
           <label>Story Points</label>
           <select formControlName="story_points">
-            <option [ngValue]="null">Not estimated</option>
+            <option [ngValue]="null">Not Estimated</option>
             <option [ngValue]="1">1</option>
             <option [ngValue]="2">2</option>
             <option [ngValue]="3">3</option>
@@ -76,27 +81,30 @@
             <option [ngValue]="13">13</option>
           </select>
         </div>
-        <!-- Assignee -->
-        <div class="form-group">
-          <label>Assignee</label>
-          <select formControlName="assignee_id">
-            <option [ngValue]="null">Unassigned</option>
-            @for (member of assignees(); track member.id) {
-              <option [ngValue]="member.id">
-                {{ member.name }}
-              </option>
-            }
-          </select>
-        </div>
+        <!-- Assignee: Issues page only -->
+        @if (mode() === 'issue') {
+          <div class="form-group">
+            <label>Assignee</label>
+            <select formControlName="assignee_id">
+              <option [ngValue]="null">Unassigned</option>
+              @for (member of assignees(); track member.id) {
+                <option [ngValue]="member.id">
+                  {{ member.name }}
+                </option>
+              }
+            </select>
+          </div>
+        }
       </div>
       <div class="issue-info">
-        <p>Default Status: TODO</p>
-        <p>Location: Backlog</p>
+        @if (mode() === 'backlog') {
+          <p>Location: Product Backlog</p>
+        } @else {
+          <p>Default Status: TODO</p>
+        }
       </div>
       @if (errorMessage()) {
-        <p class="error-text">
-          {{ errorMessage() }}
-        </p>
+        <p class="error-text">{{ errorMessage() }}</p>
       }
       <div class="form-actions">
         <button
@@ -110,7 +118,11 @@
           type="submit"
           class="submit-btn"
           [disabled]="issueForm.invalid || isSubmitting()">
-          {{ isSubmitting() ? 'Creating...' : 'Create Issue' }}
+          {{ isSubmitting()
+            ? 'Creating...'
+            : mode() === 'backlog'
+              ? 'Add to Backlog'
+              : 'Create Issue' }}
         </button>
       </div>
     </form>

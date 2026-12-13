@@ -51,6 +51,10 @@
            routerLinkActive="active">
           Backlog
         </a>
+        <a [routerLink]="['/projects', projectId, 'issues']"
+   routerLinkActive="active">
+  Issues
+</a>
 
         <a [routerLink]="['/projects', projectId, 'sprints']"
            routerLinkActive="active">

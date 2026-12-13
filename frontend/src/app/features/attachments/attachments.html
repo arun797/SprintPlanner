@@ -1,0 +1,85 @@
+<section class="attachments-container">
+  <div class="attachments-header">
+    <div>
+      <h2>Attachments ({{ attachments().length }})</h2>
+      <p>Upload and manage files related to this issue.</p>
+    </div>
+    <button
+      type="button"
+      class="upload-btn"
+      [disabled]="isUploading() || isLoading()"
+      (click)="fileInput.click()">
+      {{ isUploading() ? 'Uploading...' : '+ Upload File' }}
+    </button>
+    <input
+      #fileInput
+      type="file"
+      accept=".pdf,.png,.jpg,.jpeg,.docx"
+      (change)="onFileSelected($event)"
+      hidden>
+  </div>
+  <div
+    class="drop-zone"
+    [class.dragging]="isDragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)">
+    <span class="upload-icon">📎</span>
+    <h3>Drag and drop a file here</h3>
+    <p>or click Upload File to browse</p>
+    <small>PDF, PNG, JPG, DOCX — Maximum 5 MB</small>
+  </div>
+  @if (successMessage()) {
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+  }
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+  @if (isLoading()) {
+    <p class="empty-message">Loading attachments...</p>
+  } @else {
+    @for (attachment of attachments(); track attachment.id) {
+      <div class="attachment-item">
+        <div class="file-icon">📄</div>
+        <div class="file-details">
+          <h4>{{ attachment.file_name }}</h4>
+          <p>
+            {{ formatFileSize(attachment.file_size) }}
+            · {{ attachment.users.name }}
+          </p>
+          <small>
+            {{ attachment.created_at | date:'medium' }}
+          </small>
+        </div>
+        <div class="attachment-actions">
+          <button
+            type="button"
+            class="download-btn"
+            [disabled]="downloadingId() !== null"
+            (click)="downloadAttachment(attachment)">
+            {{ downloadingId() === attachment.id
+              ? 'Downloading...' : 'Download' }}
+          </button>
+          @if (isOwner(attachment)) {
+            <button
+              type="button"
+              class="delete-btn"
+              [disabled]="deletingId() !== null"
+              (click)="deleteAttachment(attachment)">
+              {{ deletingId() === attachment.id
+                ? 'Deleting...' : 'Delete' }}
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-message">
+        No attachments yet. Upload a file to get started.
+      </div>
+    }
+  }
+</section>

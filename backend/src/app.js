@@ -10,7 +10,7 @@ import authenticate from "./middleware/auth.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import issueRoutes from "./routes/issue.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
-
+import attachmentRoutes from "./routes/attachment.routes.js";
 // Intern C routes
 import sprintRoutes from "./routes/sprint.routes.js";
 import boardRoutes from "./routes/board.routes.js";
@@ -46,10 +46,10 @@ app.use("/api/projects", memberRoutes);
 
 // Intern B - Issues and Backlog
 app.use("/api", issueRoutes);
-
 // Intern B - Comments
 app.use("/api", commentRoutes);
-
+// Intern B - Attachments
+app.use("/api", attachmentRoutes);
 // Intern C - Sprints, Board and Reports
 app.use("/api", authenticate, sprintRoutes);
 app.use("/api", authenticate, boardRoutes);

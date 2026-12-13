@@ -1,21 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Board } from './board';
-
-describe('Board', () => {
-  let component: Board;
-  let fixture: ComponentFixture<Board>;
-
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { BoardComponent } from './board';
+describe('BoardComponent', () => {
+  let component: BoardComponent;
+  let fixture: ComponentFixture<BoardComponent>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Board],
+      imports: [BoardComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([])
+      ]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Board);
+    fixture = TestBed.createComponent(BoardComponent);
     component = fixture.componentInstance;
-    await fixture.whenStable();
   });
-
-  it('should create', () => {
+  it('should be created', () => {
     expect(component).toBeTruthy();
   });
 });

@@ -1,450 +1,251 @@
 <section class="backlog-container">
-
   <div class="page-header">
-
     <div>
-      <h1>SprintBoard Backlog</h1>
-      <p>Manage and track your project issues.</p>
+      <h1>Backlog Management</h1>
+      <p>Create, manage, prioritize and estimate project work.</p>
     </div>
-
-    <span class="issue-count">
-      Total Issues: {{ issues().length }}
-    </span>
-
     <div class="header-actions">
-
-      <button
-        type="button"
-        class="reset-btn"
-        [disabled]="movingIssueId() !== null"
-        (click)="refreshBacklog()">
-        Refresh
-      </button>
-
-      <button
-        type="button"
-        class="create-btn"
-        (click)="openCreateForm()">
-        + Create Issue
-      </button>
-
+      <button class="reset-btn" (click)="refreshBacklog()">Refresh</button>
+      <button class="create-btn" (click)="openCreateForm()">+ Add Backlog</button>
     </div>
-
   </div>
-
   @if (isCreateFormVisible()) {
-
     <app-create-issue
+      mode="backlog"
       [projectId]="projectId"
       [assignees]="assignees()"
       (closeForm)="closeCreateForm()"
-      (issueCreated)="onIssueCreated()"
-    />
-
+      (issueCreated)="onIssueCreated()">
+    </app-create-issue>
   }
-
-  <!-- Success and error messages -->
-
-  @if (successMessage()) {
-    <p class="success-message">
-      {{ successMessage() }}
-    </p>
-  }
-
-  @if (actionError()) {
-    <p class="error-message">
-      {{ actionError() }}
-    </p>
-  }
-
-  @if (sprintError()) {
-    <p class="error-message">
-      {{ sprintError() }}
-      <button (click)="loadSprints()">Retry</button>
-    </p>
-  }
-
-  <!-- Filters -->
-
+  <div class="summary-container">
+    <div class="summary-card story-card">
+      <span>User Stories</span>
+      <h2>{{ totalStories() }}</h2>
+    </div>
+    <div class="summary-card task-card">
+      <span>Tasks</span>
+      <h2>{{ totalTasks() }}</h2>
+    </div>
+    <div class="summary-card bug-card">
+      <span>Bugs</span>
+      <h2>{{ totalBugs() }}</h2>
+    </div>
+    <div class="summary-card points-card">
+      <span>Total Story Points</span>
+      <h2>{{ totalStoryPoints() }}</h2>
+    </div>
+  </div>
   <div class="filter-container">
-
     <div class="filter-group">
-
-      <label>Search Issues</label>
-
+      <label>Search</label>
       <input
         type="text"
-        placeholder="Search by title or key..."
+        placeholder="Search by title or key"
         [ngModel]="searchText()"
-        (ngModelChange)="searchText.set($event)"
-      />
-
+        (ngModelChange)="searchText.set($event)">
     </div>
-
     <div class="filter-group">
-
+      <label>Issue Type</label>
+      <select
+        [ngModel]="selectedType()"
+        (ngModelChange)="selectedType.set($event)">
+        <option value="ALL">All Types</option>
+        <option value="STORY">User Story</option>
+        <option value="TASK">Task</option>
+        <option value="BUG">Bug</option>
+      </select>
+    </div>
+    <div class="filter-group">
       <label>Priority</label>
-
       <select
         [ngModel]="selectedPriority()"
         (ngModelChange)="selectedPriority.set($event)">
-
         <option value="ALL">All Priorities</option>
         <option value="LOW">Low</option>
         <option value="MEDIUM">Medium</option>
         <option value="HIGH">High</option>
         <option value="CRITICAL">Critical</option>
-
       </select>
-
     </div>
-
     <div class="filter-group">
-
-      <label>Issue Type</label>
-
-      <select
-        [ngModel]="selectedType()"
-        (ngModelChange)="selectedType.set($event)">
-
-        <option value="ALL">All Types</option>
-        <option value="STORY">Story</option>
-        <option value="TASK">Task</option>
-        <option value="BUG">Bug</option>
-
-      </select>
-
-    </div>
-
-    <div class="filter-group">
-
       <label>Assignee</label>
-
       <select
         [ngModel]="selectedAssignee()"
         (ngModelChange)="selectedAssignee.set($event)">
-
         <option value="ALL">All Assignees</option>
         <option value="UNASSIGNED">Unassigned</option>
-
         @for (member of assignees(); track member.id) {
-
-          <option [value]="member.id">
-            {{ member.name }}
-          </option>
-
+          <option [value]="member.id">{{ member.name }}</option>
         }
-
       </select>
-
     </div>
-
-    <button
-      type="button"
-      class="reset-btn"
-      (click)="resetFilters()">
-
-      Reset Filters
-
-    </button>
-
+    <button class="reset-btn" (click)="resetFilters()">Reset Filters</button>
   </div>
-
-  <p class="filter-count">
-    Showing {{ filteredIssues().length }}
-    of {{ issues().length }} issues
-  </p>
-
+  @if (successMessage()) {
+    <p class="success-message">{{ successMessage() }}</p>
+  }
+  @if (actionError()) {
+    <p class="error-message">{{ actionError() }}</p>
+  }
+  @if (sprintError()) {
+    <p class="error-message">{{ sprintError() }}</p>
+    <button class="reset-btn" (click)="loadSprints()">Retry Sprints</button>
+  }
   @if (isLoading()) {
-    <p>Loading issues...</p>
+    <p class="empty-message">Loading issues...</p>
   }
-
   @if (errorMessage()) {
-
-    <p class="error-message">
-      {{ errorMessage() }}
-    </p>
-
-    <button (click)="loadIssues()">Retry</button>
-
+    <p class="error-message">{{ errorMessage() }}</p>
+    <button class="reset-btn" (click)="loadIssues()">Retry</button>
   }
-
   @if (!isLoading() && !errorMessage()) {
-
-    <!-- Active Sprint -->
-
-    <div class="sprint-section">
-
-      <div class="sprint-header active-header">
-
-        <h2>Active Sprint</h2>
-
-        <span>
-          {{ activeSprintIssues().length }} Issues
-        </span>
-
-      </div>
-
-      @for (issue of activeSprintIssues(); track issue.id) {
-
-        <div class="issue-row">
-
-          <a class="issue-key"
-             [routerLink]="['/issues', issue.id]">
-            {{ issue.key }}
-          </a>
-
-          <div class="issue-title">
-            {{ issue.title }}
-            <small class="sprint-name">
-              {{ issue.sprint?.name }}
-            </small>
+    @for (section of sprintSections(); track section.sprint.id) {
+      <div class="sprint-section">
+        <div class="sprint-header"
+          [class.active-header]="section.sprint.state === 'ACTIVE'"
+          [class.planned-header]="section.sprint.state === 'PLANNED'">
+          <div>
+            <h2>{{ section.sprint.name }}</h2>
+            <small>{{ section.sprint.state }}</small>
           </div>
-
-          <span>{{ issue.type }}</span>
-
-          <span [class]="'priority ' + issue.priority.toLowerCase()">
-            {{ issue.priority }}
+          <span>
+            {{ section.issueCount }} Issues |
+            {{ section.storyPoints }} Story Points
           </span>
-
-          <span>{{ issue.story_points ?? '-' }}</span>
-
-          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
-
-          <button
-            type="button"
-            class="backlog-btn"
-            [disabled]="movingIssueId() !== null"
-            (click)="moveToBacklog(issue)">
-
-            {{ movingIssueId() === issue.id
-                ? 'Moving...'
-                : 'Move to Backlog' }}
-
-          </button>
-
         </div>
-
-      } @empty {
-
-        <p class="empty-message">
-          No active sprint issues.
-        </p>
-
-      }
-
-    </div>
-
-    <!-- Planned Sprint -->
-
-    <div class="sprint-section">
-
-      <div class="sprint-header planned-header">
-
-        <h2>Planned Sprint</h2>
-
-        <span>
-          {{ plannedSprintIssues().length }} Issues
-        </span>
-
-      </div>
-
-      @for (issue of plannedSprintIssues(); track issue.id) {
-
-        <div class="issue-row">
-
-          <a class="issue-key"
-             [routerLink]="['/issues', issue.id]">
-            {{ issue.key }}
-          </a>
-
-          <div class="issue-title">
-            {{ issue.title }}
-            <small class="sprint-name">
-              {{ issue.sprint?.name }}
-            </small>
-          </div>
-
-          <span>{{ issue.type }}</span>
-
-          <span [class]="'priority ' + issue.priority.toLowerCase()">
-            {{ issue.priority }}
-          </span>
-
-          <span>{{ issue.story_points ?? '-' }}</span>
-
-          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
-
-          <button
-            type="button"
-            class="backlog-btn"
-            [disabled]="movingIssueId() !== null"
-            (click)="moveToBacklog(issue)">
-
-            {{ movingIssueId() === issue.id
-                ? 'Moving...'
-                : 'Move to Backlog' }}
-
-          </button>
-
-        </div>
-
-      } @empty {
-
-        <p class="empty-message">
-          No planned sprint issues.
-        </p>
-
-      }
-
-    </div>
-
-    <!-- Backlog -->
-
-    <div class="sprint-section">
-
-      <div class="sprint-header backlog-header">
-
-        <h2>Backlog</h2>
-
-        <span>
-          {{ backlogIssues().length }} Issues
-        </span>
-
-      </div>
-
-      @for (issue of backlogIssues(); track issue.id) {
-
-        <div class="issue-row">
-
-          <a class="issue-key"
-             [routerLink]="['/issues', issue.id]">
-            {{ issue.key }}
-          </a>
-
-          <span class="issue-title">
-            {{ issue.title }}
-          </span>
-
-          <span>{{ issue.type }}</span>
-
-          <span [class]="'priority ' + issue.priority.toLowerCase()">
-            {{ issue.priority }}
-          </span>
-
-          <span>{{ issue.story_points ?? '-' }}</span>
-
-          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
-
-          <div class="sprint-actions">
-
-            <select
-              [attr.aria-label]="'Select sprint for ' + issue.key"
-              [ngModel]="selectedSprintIds()[issue.id] || ''"
-              (ngModelChange)="onSprintChange(issue.id, $event)"
-              [disabled]="sprintLoading() ||
-                          !!sprintError() ||
-                          movingIssueId() !== null">
-
-              <option value="">Select Sprint</option>
-
-              @for (sprint of availableSprints(); track sprint.id) {
-
-                <option [value]="sprint.id">
-
-                  {{ sprint.name }} ({{ sprint.state }})
-
-                </option>
-
-              }
-
-            </select>
-
+        @for (issue of section.issues; track issue.id) {
+          <div class="issue-row">
+            <a class="issue-key" [routerLink]="['/issues', issue.id]">
+              {{ issue.key }}
+            </a>
+            <span class="issue-title">{{ issue.title }}</span>
+            <span [class]="'issue-type ' + issue.type.toLowerCase()">
+              {{ issue.type }}
+            </span>
+            <span [class]="'priority ' + issue.priority.toLowerCase()">
+              {{ issue.priority }}
+            </span>
+            <span>{{ issue.story_points ?? '-' }}</span>
+            <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
             <button
-              type="button"
-              class="move-btn"
-              [disabled]="!selectedSprintIds()[issue.id] ||
-                          movingIssueId() !== null ||
-                          sprintLoading() ||
-                          !!sprintError()"
-              (click)="moveToSprint(issue)">
-
-              {{ movingIssueId() === issue.id
-                  ? 'Moving...'
-                  : 'Move' }}
-
+              class="backlog-btn"
+              [disabled]="movingIssueId() !== null || updatingIssueId() !== null || deletingIssueId() !== null"
+              (click)="moveToBacklog(issue)">
+              Move to Backlog
             </button>
-
           </div>
-
-        </div>
-
-      } @empty {
-
-        <p class="empty-message">
-          No backlog issues.
-        </p>
-
-      }
-
-    </div>
-
-    <!-- Completed Sprint -->
-
-    <div class="sprint-section">
-
-      <div class="sprint-header completed-header">
-
-        <h2>Completed Sprint</h2>
-
-        <span>
-          {{ completedSprintIssues().length }} Issues
-        </span>
-
+        } @empty {
+          <p class="empty-message">No matching issues in this sprint.</p>
+        }
       </div>
-
-      @for (issue of completedSprintIssues(); track issue.id) {
-
-        <div class="issue-row">
-
-          <a class="issue-key"
-             [routerLink]="['/issues', issue.id]">
-            {{ issue.key }}
-          </a>
-
-          <div class="issue-title">
-            {{ issue.title }}
-            <small class="sprint-name">
-              {{ issue.sprint?.name }}
-            </small>
-          </div>
-
-          <span>{{ issue.type }}</span>
-
-          <span [class]="'priority ' + issue.priority.toLowerCase()">
-            {{ issue.priority }}
-          </span>
-
-          <span>{{ issue.story_points ?? '-' }}</span>
-
-          <span>{{ issue.assignee?.name || 'Unassigned' }}</span>
-
-          <span class="completed-label">
-            Completed Sprint
-          </span>
-
-        </div>
-
-      } @empty {
-
-        <p class="empty-message">
-          No completed sprint issues.
-        </p>
-
-      }
-
+    }
+    <div class="sprint-section">
+      <div class="sprint-header backlog-header">
+        <h2>Product Backlog</h2>
+        <span>
+          {{ allBacklogItems().length }} Issues |
+          {{ totalStoryPoints() }} Story Points
+        </span>
+      </div>
+      <div class="table-container">
+        <table class="backlog-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Priority</th>
+              <th>Story Points</th>
+              <th>Assignee</th>
+              <th>Sprint Assignment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (issue of backlogIssues(); track issue.id) {
+              <tr>
+                <td>
+                  <a class="issue-key" [routerLink]="['/issues', issue.id]">
+                    {{ issue.key }}
+                  </a>
+                </td>
+                <td>
+                  <span [class]="'issue-type ' + issue.type.toLowerCase()">
+                    {{ issue.type }}
+                  </span>
+                </td>
+                <td class="issue-title">{{ issue.title }}</td>
+                <td>
+                  <select
+                    [class]="'priority-select ' + issue.priority.toLowerCase()"
+                    [ngModel]="issue.priority"
+                    (ngModelChange)="updatePriority(issue, $event)"
+                    [disabled]="updatingIssueId() !== null || deletingIssueId() !== null || movingIssueId() !== null">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="CRITICAL">Critical</option>
+                  </select>
+                </td>
+                <td>
+                  <select
+                    class="points-select"
+                    [ngModel]="issue.story_points"
+                    (ngModelChange)="updateStoryPoints(issue, $event)"
+                    [disabled]="updatingIssueId() !== null || deletingIssueId() !== null || movingIssueId() !== null">
+                    <option [ngValue]="null">Not Estimated</option>
+                    @for (point of storyPointOptions; track point) {
+                      <option [ngValue]="point">{{ point }}</option>
+                    }
+                  </select>
+                </td>
+                <td>{{ issue.assignee?.name || 'Unassigned' }}</td>
+                <td>
+                  <div class="sprint-actions">
+                    <select
+                      [ngModel]="selectedSprintIds()[issue.id] || ''"
+                      (ngModelChange)="onSprintChange(issue.id, $event)"
+                      [disabled]="sprintLoading() || !!sprintError() || movingIssueId() !== null || updatingIssueId() !== null || deletingIssueId() !== null">
+                      <option value="">Select Sprint</option>
+                      @for (sprint of availableSprints(); track sprint.id) {
+                        <option [value]="sprint.id">
+                          {{ sprint.name }}
+                        </option>
+                      }
+                    </select>
+                    <button
+                      class="move-btn"
+                      [disabled]="!selectedSprintIds()[issue.id] || movingIssueId() !== null || updatingIssueId() !== null || deletingIssueId() !== null || sprintLoading() || !!sprintError()"
+                      (click)="moveToSprint(issue)">
+                      {{ movingIssueId() === issue.id ? 'Moving...' : 'Move' }}
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <a class="edit-btn" [routerLink]="['/issues', issue.id]">
+                      Edit
+                    </a>
+                    <button
+                      class="delete-btn"
+                      [disabled]="deletingIssueId() !== null || updatingIssueId() !== null || movingIssueId() !== null"
+                      (click)="deleteIssue(issue)">
+                      {{ deletingIssueId() === issue.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-message">
+                  No matching backlog items found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
-
   }
-
 </section>

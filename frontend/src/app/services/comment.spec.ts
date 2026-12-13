@@ -1,14 +1,18 @@
-import { TestBed } from '@angular/core/testing';
-import { Comment } from './comment';
-
-describe('Comment', () => {
-  let service: Comment;
-
+﻿import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { CommentService } from './comment';
+describe('CommentService', () => {
+  let service: CommentService;
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Comment);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+    service = TestBed.inject(CommentService);
   });
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });

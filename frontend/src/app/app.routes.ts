@@ -14,7 +14,7 @@ import { Members } from './members/members';
 // Intern B
 import { Backlog } from './features/backlog/backlog';
 import { IssueDetails } from './features/issues/issue-details/issue-details';
-
+import { IssueList } from './features/issues/issue-list/issue-list';
 // Intern C
 import { SprintList } from './features/sprints/sprint-list/sprint-list';
 import { BoardComponent } from './features/board/board';
@@ -81,7 +81,12 @@ export const routes: Routes = [
     component: IssueDetails,
     canActivate: [authGuard]
   },
-
+  {
+    path:'projects/:projectId/issues',
+    component:IssueList,
+    canActivate:[authGuard]
+  }
+,
   // INTERN C - SPRINTS, BOARD, REPORTS
 
   {

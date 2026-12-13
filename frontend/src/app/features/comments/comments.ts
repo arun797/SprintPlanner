@@ -93,47 +93,52 @@ export class Comments implements OnInit {
 
   loadCurrentUser(): void {
 
-    this.commentService.getCurrentUser()
-      .subscribe({
+  this.currentUserId.set(null);
 
-        next: (response) => {
+  this.commentService.getCurrentUser().subscribe({
 
-          this.currentUserId.set(response.data.id);
+    next: (response) => {
 
-          console.log(
-            'Current User ID:',
-            this.currentUserId()
-          );
+      const userId = response.data?.id;
 
-        },
+      this.currentUserId.set(
+        userId != null ? String(userId) : null
+      );
 
-        error: (error: HttpErrorResponse) => {
+      console.log('Logged-in User:', response.data.name);
+      console.log('Current User ID:', this.currentUserId());
 
-          console.error(
-            'Failed to fetch current user:',
-            error
-          );
+    },
 
-          this.currentUserId.set(null);
+    error: (error: HttpErrorResponse) => {
 
-          this.actionError.set(
-            'Unable to verify comment ownership'
-          );
+      console.error('Failed to fetch current user:', error);
 
-        }
+      this.currentUserId.set(null);
 
-      });
+      this.actionError.set(
+        'Unable to verify comment ownership'
+      );
 
-  }
+    }
+
+  });
+
+}
 
   // CHECK COMMENT OWNERSHIP
+isCommentOwner(comment: IssueComment): boolean {
 
-  isCommentOwner(comment: IssueComment): boolean {
+  const currentUserId = this.currentUserId();
 
-    return this.currentUserId() !== null &&
-      comment.author_id === this.currentUserId();
-
+  if (currentUserId == null || comment.author_id == null) {
+    return false;
   }
+
+  return String(comment.author_id) === String(currentUserId);
+
+}
+ 
 
   // GET ALL COMMENTS
 

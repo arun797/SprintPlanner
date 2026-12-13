@@ -1,5 +1,5 @@
-import {Component,inject,input,output,signal} from '@angular/core';
-import {ReactiveFormsModule,FormBuilder,Validators} from '@angular/forms';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { IssueService } from '../../../services/issue';
 import { CreateIssuePayload } from '../../../models/issue';
 @Component({
@@ -12,6 +12,7 @@ import { CreateIssuePayload } from '../../../models/issue';
 export class CreateIssue {
   private fb = inject(FormBuilder);
   private issueService = inject(IssueService);
+  mode = input<'backlog' | 'issue'>('issue');
   projectId = input.required<string>();
   assignees = input<{ id: string; name: string }[]>([]);
   closeForm = output<void>();
@@ -46,7 +47,10 @@ export class CreateIssue {
     const payload: CreateIssuePayload = {
       ...formValue,
       title: formValue.title.trim(),
-      description: formValue.description.trim() || null
+      description: formValue.description.trim() || null,
+      assignee_id: this.mode() === 'backlog'
+        ? null
+        : formValue.assignee_id
     };
     this.isSubmitting.set(true);
     this.errorMessage.set('');
@@ -54,8 +58,7 @@ export class CreateIssue {
       this.projectId(),
       payload
     ).subscribe({
-      next: (issue) => {
-        console.log('Issue created:', issue);
+      next: () => {
         this.isSubmitting.set(false);
         this.issueCreated.emit();
       },
@@ -63,7 +66,7 @@ export class CreateIssue {
         this.errorMessage.set(
           error.error?.error ||
           error.error?.message ||
-          'Failed to create issue'
+          'Failed to create item'
         );
         this.isSubmitting.set(false);
       }

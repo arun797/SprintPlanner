@@ -148,6 +148,146 @@ export class Backlog implements OnInit {
       issue => issue.sprint?.state === 'COMPLETED'
     )
   );
+  // Backlog summary
+allBacklogItems = computed(() =>
+  this.issues().filter(issue => issue.sprint_id === null)
+);
+totalStories = computed(() =>
+  this.allBacklogItems().filter(issue => issue.type === 'STORY').length
+);
+totalTasks = computed(() =>
+  this.allBacklogItems().filter(issue => issue.type === 'TASK').length
+);
+totalBugs = computed(() =>
+  this.allBacklogItems().filter(issue => issue.type === 'BUG').length
+);
+totalStoryPoints = computed(() =>
+  this.allBacklogItems().reduce(
+    (total, issue) => total + (issue.story_points ?? 0), 0
+  )
+);
+storyPointOptions = [1, 2, 3, 5, 8, 13];
+updatingIssueId = signal<string | null>(null);
+deletingIssueId = signal<string | null>(null);
+// Individual sprint sections
+sprintSections = computed(() => {
+  return this.availableSprints()
+    .slice()
+    .sort((a, b) =>
+      Number(b.state === 'ACTIVE') -
+      Number(a.state === 'ACTIVE')
+    )
+    .map(sprint => {
+      const allIssues = this.issues().filter(
+        issue => issue.sprint_id === sprint.id
+      );
+      const issues = this.filteredIssues().filter(
+        issue => issue.sprint_id === sprint.id
+      );
+      return {
+        sprint,
+        issues,
+        issueCount: allIssues.length,
+        storyPoints: allIssues.reduce(
+          (total, issue) => total + (issue.story_points ?? 0), 0
+        )
+      };
+    });
+});
+// Update priority
+updatePriority(issue: Issue, priority: Issue['priority']): void {
+  if (this.updatingIssueId() !== null) return;
+  this.updatingIssueId.set(issue.id);
+  this.actionError.set('');
+  this.successMessage.set('');
+  this.issueService.updateIssue(issue.id, { priority })
+    .pipe(
+      finalize(() => this.updatingIssueId.set(null))
+    )
+    .subscribe({
+      next: (updatedIssue) => {
+        this.issues.update(issues =>
+          issues.map(item =>
+            item.id === updatedIssue.id ? updatedIssue : item
+          )
+        );
+        this.successMessage.set('Priority updated successfully.');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.actionError.set(
+          error.error?.error ||
+          error.error?.message ||
+          'Failed to update priority'
+        );
+        this.loadIssues();
+      }
+    });
+}
+// Update story points
+updateStoryPoints(issue: Issue, points: number | null): void {
+  if (this.updatingIssueId() !== null) return;
+  if (points !== null && !this.storyPointOptions.includes(points)) {
+    this.actionError.set('Invalid story points');
+    return;
+  }
+  this.updatingIssueId.set(issue.id);
+  this.actionError.set('');
+  this.successMessage.set('');
+  this.issueService.updateIssue(issue.id, {
+    story_points: points
+  })
+    .pipe(
+      finalize(() => this.updatingIssueId.set(null))
+    )
+    .subscribe({
+      next: (updatedIssue) => {
+        this.issues.update(issues =>
+          issues.map(item =>
+            item.id === updatedIssue.id ? updatedIssue : item
+          )
+        );
+        this.successMessage.set('Story points updated successfully.');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.actionError.set(
+          error.error?.error ||
+          error.error?.message ||
+          'Failed to update story points'
+        );
+        this.loadIssues();
+      }
+    });
+}
+// Delete issue
+deleteIssue(issue: Issue): void {
+  if (this.deletingIssueId() !== null) return;
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${issue.key}?`
+  );
+  if (!confirmed) return;
+  this.deletingIssueId.set(issue.id);
+  this.actionError.set('');
+  this.successMessage.set('');
+  this.issueService.deleteIssue(issue.id)
+    .pipe(
+      finalize(() => this.deletingIssueId.set(null))
+    )
+    .subscribe({
+      next: () => {
+        this.issues.update(issues =>
+          issues.filter(item => item.id !== issue.id)
+        );
+        this.successMessage.set(`${issue.key} deleted successfully.`);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.actionError.set(
+          error.error?.error ||
+          error.error?.message ||
+          'Failed to delete issue'
+        );
+      }
+    });
+}
 
   // Component Initialization
 
