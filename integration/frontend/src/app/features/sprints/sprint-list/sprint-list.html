@@ -1,0 +1,354 @@
+
+<div class="page-container">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <h1>Sprint Management</h1>
+      <p>Plan, manage and track your project sprints.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="refresh-btn"
+              (click)="loadSprints()"
+              [disabled]="loading">
+        ↻ Refresh
+      </button>
+
+      <button class="primary-btn" (click)="openCreateForm()">
+        + Create Sprint
+      </button>
+    </div>
+  </header>
+
+  <!-- Messages -->
+  <div class="alert error-alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="alert success-alert" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Create / Edit Form -->
+  <section class="form-card" *ngIf="showCreateForm">
+
+    <div class="section-heading">
+      <div>
+        <h2>{{ isEditMode ? 'Edit Sprint' : 'Create New Sprint' }}</h2>
+        <p>Enter sprint information below.</p>
+      </div>
+
+      <button class="close-btn" (click)="closeCreateForm()">✕</button>
+    </div>
+
+    <form [formGroup]="sprintForm" (ngSubmit)="submitCreateSprint()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Sprint Name *</label>
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Example: Sprint 1">
+
+          <small class="field-error"
+            *ngIf="sprintForm.controls.name.touched &&
+                   sprintForm.controls.name.invalid">
+            Sprint name is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Sprint Goal</label>
+          <input
+            type="text"
+            formControlName="goal"
+            placeholder="Enter sprint goal">
+        </div>
+
+        <div class="form-group">
+          <label>Start Date *</label>
+          <input type="date" formControlName="start_date">
+
+          <small class="field-error"
+            *ngIf="sprintForm.controls.start_date.touched &&
+                   sprintForm.controls.start_date.invalid">
+            Start date is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>End Date *</label>
+          <input type="date" formControlName="end_date">
+
+          <small class="field-error"
+            *ngIf="sprintForm.controls.end_date.touched &&
+                   sprintForm.controls.end_date.invalid">
+            End date is required.
+          </small>
+        </div>
+
+      </div>
+
+      <p class="form-error" *ngIf="createError">
+        {{ createError }}
+      </p>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn"
+                (click)="closeCreateForm()">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary-btn"
+                [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Saving...' :
+             (isEditMode ? 'Update Sprint' : 'Create Sprint') }}
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Summary Cards -->
+  <section class="summary-grid">
+
+    <div class="summary-card total-card">
+      <div class="summary-icon">▦</div>
+      <div>
+        <p>Total Sprints</p>
+        <h2>{{ totalCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card planned-card">
+      <div class="summary-icon">◷</div>
+      <div>
+        <p>Planned</p>
+        <h2>{{ plannedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card active-card">
+      <div class="summary-icon">▶</div>
+      <div>
+        <p>Active</p>
+        <h2>{{ activeCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card completed-card">
+      <div class="summary-icon">✓</div>
+      <div>
+        <p>Completed</p>
+        <h2>{{ completedCount }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Sprint List -->
+  <section class="sprint-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Sprint Overview</h2>
+        <p>All sprints available in this project.</p>
+      </div>
+
+      <span class="count-label">{{ totalCount }} Sprints</span>
+    </div>
+
+    <!-- Loading -->
+    <div class="state-message" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading sprints...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state"
+         *ngIf="!loading && sprints.length === 0 && !errorMessage">
+      <div class="empty-icon">▦</div>
+      <h3>No sprints created yet</h3>
+      <p>Create your first sprint to start planning your work.</p>
+      <button class="primary-btn" (click)="openCreateForm()">
+        + Create First Sprint
+      </button>
+    </div>
+
+    <!-- Sprint Cards -->
+    <div class="sprint-list" *ngIf="!loading && sprints.length > 0">
+
+      <article class="sprint-card" *ngFor="let sprint of sprints">
+
+        <div class="sprint-card-header">
+
+          <div class="sprint-title">
+            <div class="sprint-icon">S</div>
+
+            <div>
+              <h3>{{ sprint.name }}</h3>
+              <p>{{ sprint.goal || 'No sprint goal added' }}</p>
+            </div>
+          </div>
+
+          <span class="status-badge"
+                [ngClass]="sprint.state?.toLowerCase()">
+            {{ sprint.state }}
+          </span>
+
+        </div>
+
+        <div class="sprint-info-grid">
+
+          <div class="info-item">
+            <span>Start Date</span>
+            <strong>{{ formatDate(sprint.start_date) }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>End Date</span>
+            <strong>{{ formatDate(sprint.end_date) }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Issues</span>
+            <strong>{{ sprint.issues?.length ?? 0 }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Story Points</span>
+            <strong>{{ sprint.totalStoryPoints ?? 0 }}</strong>
+          </div>
+
+        </div>
+
+        <div class="sprint-actions">
+
+          <button class="details-btn"
+                  (click)="toggleDetails(sprint.id)">
+            {{ expandedSprintId === sprint.id
+               ? 'Hide Details' : 'View Details' }}
+          </button>
+
+          <ng-container *ngIf="sprint.state === 'PLANNED'">
+            <button class="edit-btn" (click)="editSprint(sprint)">
+              Edit
+            </button>
+
+            <button class="start-btn" (click)="startSprint(sprint)">
+              Start Sprint
+            </button>
+
+            <button class="delete-btn" (click)="deleteSprint(sprint)">
+              Delete
+            </button>
+          </ng-container>
+
+          <button class="complete-btn"
+                  *ngIf="sprint.state === 'ACTIVE'"
+                  (click)="completeSprint(sprint)">
+            Complete Sprint
+          </button>
+
+        </div>
+
+        <!-- Expanded Details -->
+        <div class="sprint-details"
+             *ngIf="expandedSprintId === sprint.id">
+
+          <h3>Sprint Details</h3>
+
+          <div class="details-grid">
+            <div>
+              <span>Sprint ID</span>
+              <strong>{{ sprint.id }}</strong>
+            </div>
+
+            <div>
+              <span>Project ID</span>
+              <strong>{{ sprint.project_id }}</strong>
+            </div>
+
+            <div>
+              <span>Sprint Name</span>
+              <strong>{{ sprint.name }}</strong>
+            </div>
+
+            <div>
+              <span>Status</span>
+              <strong>{{ sprint.state }}</strong>
+            </div>
+
+            <div>
+              <span>Start Date</span>
+              <strong>{{ formatDate(sprint.start_date) }}</strong>
+            </div>
+
+            <div>
+              <span>End Date</span>
+              <strong>{{ formatDate(sprint.end_date) }}</strong>
+            </div>
+
+            <div>
+              <span>Completed At</span>
+              <strong>{{ formatDate(sprint.completed_at) }}</strong>
+            </div>
+
+            <div>
+              <span>Created At</span>
+              <strong>{{ formatDate(sprint.created_at) }}</strong>
+            </div>
+          </div>
+
+          <div class="issues-section">
+            <h3>Sprint Issues</h3>
+
+            <div class="table-wrapper"
+                 *ngIf="sprint.issues?.length; else noIssues">
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Issue ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Story Points</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let issue of sprint.issues">
+                    <td>{{ issue.id }}</td>
+                    <td>{{ issue.title }}</td>
+                    <td>
+                      <span class="issue-status">
+                        {{ issue.status }}
+                      </span>
+                    </td>
+                    <td>{{ issue.priority }}</td>
+                    <td>{{ issue.story_points ?? 0 }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+
+            <ng-template #noIssues>
+              <p class="no-issues">No issues assigned to this sprint.</p>
+            </ng-template>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</div>

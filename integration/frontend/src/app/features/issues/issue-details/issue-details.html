@@ -1,0 +1,247 @@
+<section class="details-container">
+
+  @if (isLoading()) {
+    <div class="loading-message">
+      Loading issue details...
+    </div>
+  }
+
+  @if (errorMessage()) {
+
+    <div class="error-message">
+
+      <p>{{ errorMessage() }}</p>
+
+      <button (click)="loadIssue()">
+        Retry
+      </button>
+
+      <a routerLink="/">Return to Home</a>
+
+    </div>
+
+  }
+
+  @if (!isLoading() && selectedIssue(); as issue) {
+
+    <a
+      class="back-link"
+      [routerLink]="[
+        '/projects',
+        issue.project_id,
+        'backlog'
+      ]">
+      ← Back to Backlog
+    </a>
+
+    <div class="details-card">
+
+      <!-- Header -->
+
+      <div class="details-header">
+
+        <p class="eyebrow">
+          {{ issue.project.name }} / ISSUE DETAILS
+        </p>
+
+        <span class="issue-key">
+          {{ issue.key }}
+        </span>
+
+        <h1>{{ issue.title }}</h1>
+
+        <div class="badges">
+
+          <span
+            [class]="'status ' + issue.status.toLowerCase()">
+            {{ issue.status.replace('_', ' ') }}
+          </span>
+
+          <span
+            [class]="'priority ' + issue.priority.toLowerCase()">
+            {{ issue.priority }}
+          </span>
+
+        </div>
+
+        <!-- Edit and Delete Buttons -->
+
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            class="edit-btn"
+            (click)="openEditForm()">
+            Edit Issue
+          </button>
+
+          <button
+            type="button"
+            class="delete-btn"
+            (click)="openDeleteForm()">
+            Delete Issue
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Description -->
+
+      <div class="description-section">
+
+        <h2>Description</h2>
+
+        <p>
+          {{ issue.description || 'No description provided.' }}
+        </p>
+
+      </div>
+
+      <!-- Issue Information -->
+
+      <h2>Issue Information</h2>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Issue Type</label>
+          <p>{{ issue.type }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Priority</label>
+          <p>{{ issue.priority }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Status</label>
+          <p>{{ issue.status.replace('_', ' ') }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Story Points</label>
+          <p>{{ issue.story_points ?? 'Not estimated' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Assignee</label>
+          <p>{{ issue.assignee?.name || 'Unassigned' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Reporter</label>
+          <p>{{ issue.reporter.name }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Project</label>
+          <p>{{ issue.project.name }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Sprint</label>
+          <p>{{ issue.sprint?.name || 'Backlog' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Created At</label>
+          <p>{{ issue.created_at | date:'medium' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Updated At</label>
+          <p>{{ issue.updated_at | date:'medium' }}</p>
+        </div>
+
+      </div>
+
+      <!-- Comments Component -->
+
+      <app-comments [issueId]="issue.id" />
+
+    </div>
+
+  }
+
+  <!-- Edit Issue Modal -->
+
+  @if (isEditFormVisible()) {
+
+    @if (selectedIssue(); as issue) {
+
+      <app-edit-issue
+        [issue]="issue"
+        [assignees]="assignees()"
+        (closeForm)="closeEditForm()"
+        (issueUpdated)="onIssueUpdated()"
+      />
+
+    }
+
+  }
+
+  <!-- Delete Confirmation Modal -->
+
+  @if (isDeleteFormVisible()) {
+
+    <div class="delete-overlay">
+
+      <div class="delete-modal"
+           role="alertdialog"
+           aria-modal="true"
+           aria-labelledby="delete-heading">
+
+        <div class="warning-icon">
+          !
+        </div>
+
+        <h2 id="delete-heading">Delete Issue?</h2>
+
+        <p>
+          Are you sure you want to delete
+          <strong>{{ selectedIssue()?.key }}</strong>?
+        </p>
+
+        <p class="warning-text">
+          This action cannot be undone.
+          Associated comments will also be deleted.
+        </p>
+
+        @if (deleteError()) {
+
+          <p class="delete-error">
+            {{ deleteError() }}
+          </p>
+
+        }
+
+        <div class="delete-actions">
+
+          <button
+            type="button"
+            class="delete-cancel-btn"
+            [disabled]="isDeleting()"
+            (click)="closeDeleteForm()">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-btn"
+            [disabled]="isDeleting()"
+            (click)="deleteIssue()">
+
+            {{ isDeleting() ? 'Deleting...' : 'Delete Issue' }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

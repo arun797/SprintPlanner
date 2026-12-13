@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+.main-header {
+  height: 64px;
+  background: #172b4d;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.brand-icon {
+  background: #2563eb;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 15px;
+}
+
+.logout-btn {
+  background: transparent;
+  color: white;
+  border: 1px solid #94a3b8;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #334155;
+}
+
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 64px);
+}
+
+.sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 20px 14px;
+  box-sizing: border-box;
+}
+
+.sidebar-heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 1px;
+  margin: 10px 12px 20px;
+}
+
+.sidebar a {
+  display: block;
+  text-decoration: none;
+  color: #334155;
+  padding: 13px 16px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sidebar a:hover {
+  background: #f1f5f9;
+}
+
+.sidebar a.active {
+  background: #dbeafe;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: 40px;
+  padding: 12px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  background: #f8fafc;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .sidebar-heading,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+}

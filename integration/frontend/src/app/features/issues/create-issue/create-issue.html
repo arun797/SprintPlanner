@@ -1,0 +1,118 @@
+<div class="modal-overlay">
+  <div class="modal-container"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="create-issue-heading">
+    <div class="modal-header">
+      <h2 id="create-issue-heading">Create Issue</h2>
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Close form"
+        [disabled]="isSubmitting()"
+        (click)="cancel()">
+        &times;
+      </button>
+    </div>
+    <form
+      [formGroup]="issueForm"
+      (ngSubmit)="onSubmit()">
+      <!-- Title -->
+      <div class="form-group">
+        <label>Issue Title *</label>
+        <input
+          type="text"
+          formControlName="title"
+          placeholder="Enter issue title"
+        />
+        @if (
+          issueForm.controls.title.invalid &&
+          issueForm.controls.title.touched
+        ) {
+          <small class="error-text">
+            Title is required and must not exceed 200 characters.
+          </small>
+        }
+      </div>
+      <!-- Description -->
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          rows="4"
+          formControlName="description"
+          placeholder="Describe the issue">
+        </textarea>
+      </div>
+      <div class="form-grid">
+        <!-- Type -->
+        <div class="form-group">
+          <label>Issue Type</label>
+          <select formControlName="type">
+            <option value="STORY">Story</option>
+            <option value="TASK">Task</option>
+            <option value="BUG">Bug</option>
+          </select>
+        </div>
+        <!-- Priority -->
+        <div class="form-group">
+          <label>Priority</label>
+          <select formControlName="priority">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+        </div>
+        <!-- Story Points -->
+        <div class="form-group">
+          <label>Story Points</label>
+          <select formControlName="story_points">
+            <option [ngValue]="null">Not estimated</option>
+            <option [ngValue]="1">1</option>
+            <option [ngValue]="2">2</option>
+            <option [ngValue]="3">3</option>
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="8">8</option>
+            <option [ngValue]="13">13</option>
+          </select>
+        </div>
+        <!-- Assignee -->
+        <div class="form-group">
+          <label>Assignee</label>
+          <select formControlName="assignee_id">
+            <option [ngValue]="null">Unassigned</option>
+            @for (member of assignees(); track member.id) {
+              <option [ngValue]="member.id">
+                {{ member.name }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="issue-info">
+        <p>Default Status: TODO</p>
+        <p>Location: Backlog</p>
+      </div>
+      @if (errorMessage()) {
+        <p class="error-text">
+          {{ errorMessage() }}
+        </p>
+      }
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isSubmitting()"
+          (click)="cancel()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="issueForm.invalid || isSubmitting()">
+          {{ isSubmitting() ? 'Creating...' : 'Create Issue' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

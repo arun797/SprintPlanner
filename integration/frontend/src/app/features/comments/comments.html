@@ -1,0 +1,253 @@
+<section class="comments-section">
+
+  <!-- Comments Header -->
+
+  <div class="comments-header">
+
+    <h2>Comments ({{ comments().length }})</h2>
+
+  </div>
+
+  <!-- Action Error -->
+
+  @if (actionError()) {
+
+    <p class="comment-error">
+      {{ actionError() }}
+    </p>
+
+  }
+
+  <!-- Loading -->
+
+  @if (isLoading()) {
+
+    <p class="loading-text">
+      Loading comments...
+    </p>
+
+  }
+
+  <!-- Fetch Error -->
+
+  @if (errorMessage()) {
+
+    <div class="comment-error">
+
+      <p>{{ errorMessage() }}</p>
+
+      <button
+        type="button"
+        (click)="loadComments()">
+
+        Retry
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- Comments List -->
+
+  @if (!isLoading() && !errorMessage()) {
+
+    <div class="comments-list">
+
+      @for (comment of comments(); track comment.id) {
+
+        <div class="comment-card">
+
+          <!-- User Avatar -->
+
+          <div class="avatar">
+
+            {{ getInitials(comment.users.name) }}
+
+          </div>
+
+          <div class="comment-content">
+
+            <!-- Author Information -->
+
+            <div class="comment-header">
+
+              <h4>{{ comment.users.name }}</h4>
+
+              @if (isCommentOwner(comment)) {
+
+                <span class="you-label">You</span>
+
+              }
+
+              <span class="comment-date">
+
+                {{ comment.created_at | date:'medium' }}
+
+              </span>
+
+            </div>
+
+            <!-- Edit Comment Form -->
+
+            @if (editingCommentId() === comment.id) {
+
+              <form
+                class="edit-comment-form"
+                [formGroup]="editCommentForm"
+                (ngSubmit)="updateComment()">
+
+                <textarea
+                  rows="3"
+                  formControlName="body"
+                  placeholder="Edit your comment...">
+                </textarea>
+
+                <div class="edit-comment-actions">
+
+                  <button
+                    type="button"
+                    class="cancel-comment-btn"
+                    [disabled]="isUpdating()"
+                    (click)="cancelEditComment()">
+
+                    Cancel
+
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="save-comment-btn"
+                    [disabled]="
+                      editCommentForm.invalid ||
+                      isUpdating() ||
+                      deletingCommentId() !== null
+                    ">
+
+                    {{ isUpdating()
+                      ? 'Saving...'
+                      : 'Save Changes' }}
+
+                  </button>
+
+                </div>
+
+              </form>
+
+            } @else {
+
+              <!-- Display Comment -->
+
+              <p class="comment-body">
+
+                {{ comment.body }}
+
+              </p>
+
+              <!-- Edit and Delete Authorization -->
+
+              @if (isCommentOwner(comment)) {
+
+                <div class="comment-owner-actions">
+
+                  <button
+                    type="button"
+                    class="edit-comment-btn"
+                    [disabled]="
+                      isUpdating() ||
+                      deletingCommentId() !== null
+                    "
+                    (click)="openEditComment(comment)">
+
+                    Edit
+
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-comment-btn"
+                    [disabled]="
+                      isUpdating() ||
+                      deletingCommentId() !== null
+                    "
+                    (click)="deleteComment(comment)">
+
+                    {{ deletingCommentId() === comment.id
+                      ? 'Deleting...'
+                      : 'Delete' }}
+
+                  </button>
+
+                </div>
+
+              }
+
+            }
+
+          </div>
+
+        </div>
+
+      } @empty {
+
+        <div class="empty-comments">
+
+          <p>No comments yet.</p>
+
+          <span>Be the first to add a comment.</span>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+  <!-- Add Comment Form -->
+
+  <form
+    class="comment-form"
+    [formGroup]="commentForm"
+    (ngSubmit)="addComment()">
+
+    <label for="comment-body">
+      Add a Comment
+    </label>
+
+    <textarea
+      id="comment-body"
+      rows="4"
+      formControlName="body"
+      placeholder="Write your comment here...">
+    </textarea>
+
+    @if (submitError()) {
+
+      <p class="comment-error">
+        {{ submitError() }}
+      </p>
+
+    }
+
+    <div class="comment-actions">
+
+      <button
+        type="submit"
+        class="add-comment-btn"
+        [disabled]="
+          commentForm.invalid ||
+          isSubmitting()
+        ">
+
+        {{ isSubmitting()
+          ? 'Adding...'
+          : 'Add Comment' }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

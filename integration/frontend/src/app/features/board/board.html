@@ -1,0 +1,401 @@
+
+<div class="board-page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="breadcrumb">
+        <span>PROJECT MANAGEMENT</span>
+        <span class="breadcrumb-divider">/</span>
+        <span class="current-page">BOARD</span>
+      </div>
+
+      <h1>Sprint Board</h1>
+      <p>Plan, track and manage your team's work in one place.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="refreshBoard()"
+            [disabled]="loading">
+      <span class="refresh-icon">↻</span>
+      Refresh Board
+    </button>
+  </header>
+
+  <!-- Loading -->
+  <div class="state-message" *ngIf="loading">
+    <div class="loader"></div>
+    <p>Loading your sprint board...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="!loading && errorMessage">
+    <span>!</span>
+    <div>
+      <strong>Unable to load board</strong>
+      <p>{{ errorMessage }}</p>
+      <button (click)="refreshBoard()">Try Again</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMessage">
+
+    <!-- Sprint Overview -->
+    <section class="sprint-overview" *ngIf="sprint">
+
+      <div class="sprint-main">
+        <div class="sprint-heading">
+          <span class="sprint-icon">S</span>
+          <div>
+            <span class="section-eyebrow">CURRENT SPRINT</span>
+            <h2>{{ sprint.name }}</h2>
+          </div>
+        </div>
+
+        <p class="sprint-goal">
+          {{ sprint.goal || 'No sprint goal has been added.' }}
+        </p>
+
+        <div class="sprint-meta">
+          <span *ngIf="sprint.start_date">
+            <span class="meta-icon">◷</span>
+            Start: {{ sprint.start_date | date:'mediumDate' }}
+          </span>
+
+          <span *ngIf="sprint.end_date">
+            <span class="meta-icon">◷</span>
+            End: {{ sprint.end_date | date:'mediumDate' }}
+          </span>
+
+          <span class="sprint-state" *ngIf="sprint.state">
+            {{ sprint.state }}
+          </span>
+        </div>
+      </div>
+
+      <div class="overview-divider"></div>
+
+      <div class="progress-section">
+        <div class="progress-heading">
+          <span>SPRINT COMPLETION</span>
+          <strong>{{ completedPercentage }}%</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill"
+               [style.width.%]="completedPercentage">
+          </div>
+        </div>
+
+        <p>{{ doneIssues.length }} of {{ totalIssues }} issues completed</p>
+      </div>
+
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid" *ngIf="sprint">
+
+      <div class="summary-card">
+        <div class="summary-icon total-icon">▤</div>
+        <div>
+          <span>Total Issues</span>
+          <h3>{{ totalIssues }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon todo-icon">○</div>
+        <div>
+          <span>To Do</span>
+          <h3>{{ todoIssues.length }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon progress-icon">◷</div>
+        <div>
+          <span>In Progress</span>
+          <h3>{{ inProgressIssues.length }}</h3>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon done-icon">✓</div>
+        <div>
+          <span>Completed</span>
+          <h3>{{ doneIssues.length }}</h3>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- No Sprint -->
+    <section class="empty-sprint" *ngIf="!sprint">
+      <div class="empty-sprint-icon">▤</div>
+      <h2>No active sprint found</h2>
+      <p>Create or start a sprint to view its board.</p>
+    </section>
+
+    <!-- Board Toolbar -->
+    <section class="board-toolbar" *ngIf="sprint">
+
+      <div class="toolbar-title">
+        <h2>Work Board</h2>
+        <span>{{ totalIssues }} issues</span>
+      </div>
+
+      <div class="toolbar-controls">
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            placeholder="Search issues..."
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)">
+        </div>
+
+        <select
+          class="priority-filter"
+          [value]="priorityFilter"
+          (change)="onPriorityChange($any($event.target).value)">
+
+          <option value="ALL">All Priorities</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+
+      </div>
+    </section>
+
+    <!-- Board Columns -->
+    <section class="board-container" *ngIf="sprint">
+
+      <!-- TO DO -->
+      <div class="board-column"
+           (dragover)="onDragOver($event)"
+           (drop)="onDrop($event, 'TODO')">
+
+        <div class="column-header">
+          <div class="column-title">
+            <span class="status-indicator todo-indicator"></span>
+            <h3>To Do</h3>
+            <span class="column-count">{{ todoIssues.length }}</span>
+          </div>
+          <span class="column-description">Ready to be started</span>
+        </div>
+
+        <div class="issue-list">
+
+          <article class="issue-card"
+                   *ngFor="let issue of filteredTodoIssues; trackBy: trackByIssueId"
+                   draggable="true"
+                   (dragstart)="onDragStart(issue, $event)"
+                   (dragend)="onDragEnd()"
+                   [class.updating]="updatingIssueId === issue.id">
+
+            <div class="card-top">
+              <span class="issue-key">#{{ issue.number || issue.id }}</span>
+
+              <span class="issue-type"
+                    [ngClass]="getTypeClass(issue.type)">
+                {{ issue.type || 'ISSUE' }}
+              </span>
+            </div>
+
+            <h4>{{ issue.title }}</h4>
+
+            <p class="issue-description" *ngIf="issue.description">
+              {{ issue.description }}
+            </p>
+
+            <div class="card-footer">
+              <span class="priority"
+                    [ngClass]="getPriorityClass(issue.priority)">
+                <span class="priority-dot"></span>
+                {{ issue.priority || 'NORMAL' }}
+              </span>
+
+              <div class="assignee">
+                <span class="avatar">
+                  {{ getInitials(issue.users_issues_assignee_idTousers?.name) }}
+                </span>
+                <span class="assignee-name">
+                  {{ issue.users_issues_assignee_idTousers?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="card-bottom">
+              <span class="story-points" *ngIf="issue.story_points">
+                {{ issue.story_points }} SP
+              </span>
+              <span class="drag-hint">⠿ Drag to move</span>
+            </div>
+
+          </article>
+
+          <div class="empty-column"
+               *ngIf="filteredTodoIssues.length === 0">
+            <span class="empty-icon">○</span>
+            <strong>{{ todoIssues.length ? 'No matching issues' : 'All clear!' }}</strong>
+            <p>{{ todoIssues.length ? 'Try another search or filter.' : 'No issues waiting to be started.' }}</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- IN PROGRESS -->
+      <div class="board-column"
+           (dragover)="onDragOver($event)"
+           (drop)="onDrop($event, 'IN_PROGRESS')">
+
+        <div class="column-header">
+          <div class="column-title">
+            <span class="status-indicator progress-indicator"></span>
+            <h3>In Progress</h3>
+            <span class="column-count">{{ inProgressIssues.length }}</span>
+          </div>
+          <span class="column-description">Currently being worked on</span>
+        </div>
+
+        <div class="issue-list">
+
+          <article class="issue-card"
+                   *ngFor="let issue of filteredInProgressIssues; trackBy: trackByIssueId"
+                   draggable="true"
+                   (dragstart)="onDragStart(issue, $event)"
+                   (dragend)="onDragEnd()"
+                   [class.updating]="updatingIssueId === issue.id">
+
+            <div class="card-top">
+              <span class="issue-key">#{{ issue.number || issue.id }}</span>
+
+              <span class="issue-type"
+                    [ngClass]="getTypeClass(issue.type)">
+                {{ issue.type || 'ISSUE' }}
+              </span>
+            </div>
+
+            <h4>{{ issue.title }}</h4>
+
+            <p class="issue-description" *ngIf="issue.description">
+              {{ issue.description }}
+            </p>
+
+            <div class="card-footer">
+              <span class="priority"
+                    [ngClass]="getPriorityClass(issue.priority)">
+                <span class="priority-dot"></span>
+                {{ issue.priority || 'NORMAL' }}
+              </span>
+
+              <div class="assignee">
+                <span class="avatar">
+                  {{ getInitials(issue.users_issues_assignee_idTousers?.name) }}
+                </span>
+                <span class="assignee-name">
+                  {{ issue.users_issues_assignee_idTousers?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="card-bottom">
+              <span class="story-points" *ngIf="issue.story_points">
+                {{ issue.story_points }} SP
+              </span>
+              <span class="drag-hint">⠿ Drag to move</span>
+            </div>
+
+          </article>
+
+          <div class="empty-column"
+               *ngIf="filteredInProgressIssues.length === 0">
+            <span class="empty-icon">◷</span>
+            <strong>{{ inProgressIssues.length ? 'No matching issues' : 'Nothing in progress' }}</strong>
+            <p>{{ inProgressIssues.length ? 'Try another search or filter.' : 'Drag an issue here when work begins.' }}</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- DONE -->
+      <div class="board-column"
+           (dragover)="onDragOver($event)"
+           (drop)="onDrop($event, 'DONE')">
+
+        <div class="column-header">
+          <div class="column-title">
+            <span class="status-indicator done-indicator"></span>
+            <h3>Done</h3>
+            <span class="column-count">{{ doneIssues.length }}</span>
+          </div>
+          <span class="column-description">Successfully completed</span>
+        </div>
+
+        <div class="issue-list">
+
+          <article class="issue-card"
+                   *ngFor="let issue of filteredDoneIssues; trackBy: trackByIssueId"
+                   draggable="true"
+                   (dragstart)="onDragStart(issue, $event)"
+                   (dragend)="onDragEnd()"
+                   [class.updating]="updatingIssueId === issue.id">
+
+            <div class="card-top">
+              <span class="issue-key">#{{ issue.number || issue.id }}</span>
+
+              <span class="issue-type"
+                    [ngClass]="getTypeClass(issue.type)">
+                {{ issue.type || 'ISSUE' }}
+              </span>
+            </div>
+
+            <h4>{{ issue.title }}</h4>
+
+            <p class="issue-description" *ngIf="issue.description">
+              {{ issue.description }}
+            </p>
+
+            <div class="card-footer">
+              <span class="priority"
+                    [ngClass]="getPriorityClass(issue.priority)">
+                <span class="priority-dot"></span>
+                {{ issue.priority || 'NORMAL' }}
+              </span>
+
+              <div class="assignee">
+                <span class="avatar">
+                  {{ getInitials(issue.users_issues_assignee_idTousers?.name) }}
+                </span>
+                <span class="assignee-name">
+                  {{ issue.users_issues_assignee_idTousers?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="card-bottom">
+              <span class="story-points" *ngIf="issue.story_points">
+                {{ issue.story_points }} SP
+              </span>
+              <span class="completed-label">✓ Completed</span>
+            </div>
+
+          </article>
+
+          <div class="empty-column"
+               *ngIf="filteredDoneIssues.length === 0">
+            <span class="empty-icon">✓</span>
+            <strong>{{ doneIssues.length ? 'No matching issues' : 'No completed issues' }}</strong>
+            <p>{{ doneIssues.length ? 'Try another search or filter.' : 'Completed issues will appear here.' }}</p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</div>

@@ -1,0 +1,84 @@
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <div class="brand-section">
+      <div class="brand-icon">S</div>
+      <h1>SprintBoard</h1>
+      <p>Agile Project Management System</p>
+    </div>
+
+    <div class="form-heading">
+      <h2>Welcome Back!</h2>
+      <p>Login to continue to your workspace.</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email
+          #emailField="ngModel"
+        />
+
+        @if (emailField.invalid && emailField.touched) {
+          <small class="field-error">
+            Please enter a valid email address.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          required
+          #passwordField="ngModel"
+        />
+
+        @if (passwordField.invalid && passwordField.touched) {
+          <small class="field-error">
+            Password is required.
+          </small>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="auth-button"
+        [disabled]="loginForm.invalid"
+      >
+        Login
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Don't have an account?
+        <a routerLink="/signup">Create Account</a>
+      </p>
+    </div>
+
+  </div>
+
+</div>

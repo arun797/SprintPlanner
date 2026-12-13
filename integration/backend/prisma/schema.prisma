@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================
+// COMMENTS
+// =====================================
+
+model comments {
+  id         BigInt    @id @default(autoincrement())
+  issue_id   BigInt
+  author_id  BigInt
+  body       String
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+
+  users  users  @relation(fields: [author_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  issues issues @relation(fields: [issue_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([issue_id], map: "idx_comments_issue")
+}
+
+// =====================================
+// ISSUES
+// =====================================
+
+model issues {
+  id            BigInt    @id @default(autoincrement())
+  project_id    BigInt
+  sprint_id     BigInt?
+  number        Int
+  title         String    @db.VarChar(200)
+  description   String?
+  type          String    @db.VarChar(20)
+  status        String    @default("TODO") @db.VarChar(20)
+  priority      String    @default("MEDIUM") @db.VarChar(20)
+  story_points  Int?
+  assignee_id   BigInt?
+  reporter_id   BigInt
+  backlog_order Int?      @default(0)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  updated_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  comments    comments[]
+  attachments attachments[]
+
+  users_issues_assignee_idTousers users?   @relation("issues_assignee_idTousers", fields: [assignee_id], references: [id], onUpdate: NoAction)
+  projects                        projects @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_issues_reporter_idTousers users    @relation("issues_reporter_idTousers", fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sprints                         sprints? @relation(fields: [sprint_id], references: [id], onUpdate: NoAction)
+
+  @@unique([project_id, number])
+  @@index([assignee_id], map: "idx_issues_assignee")
+  @@index([project_id], map: "idx_issues_project")
+  @@index([sprint_id], map: "idx_issues_sprint")
+}
+
+// =====================================
+// PROJECT MEMBERS
+// =====================================
+
+model project_members {
+  id         BigInt    @id @default(autoincrement())
+  project_id BigInt
+  user_id    BigInt
+  role       String    @default("MEMBER") @db.VarChar(20)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+
+  projects projects @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users    users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([project_id, user_id])
+  @@index([user_id], map: "idx_project_members_user")
+}
+
+// =====================================
+// PROJECTS
+// =====================================
+
+model projects {
+  id                BigInt    @id @default(autoincrement())
+  name              String    @db.VarChar(150)
+  key               String    @unique @db.VarChar(5)
+  description       String?
+  owner_id          BigInt
+  next_issue_number Int       @default(1)
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+
+  issues          issues[]
+  project_members project_members[]
+  users           users             @relation(fields: [owner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sprints         sprints[]
+}
+
+// =====================================
+// SPRINTS
+// =====================================
+
+model sprints {
+  id           BigInt    @id @default(autoincrement())
+  project_id   BigInt
+  name         String    @db.VarChar(150)
+  goal         String?
+  start_date   DateTime  @db.Date
+  end_date     DateTime  @db.Date
+  state        String    @default("PLANNED") @db.VarChar(20)
+  completed_at DateTime? @db.Timestamp(6)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  issues         issues[]
+  sprint_reports sprint_reports?
+  projects       projects        @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// =====================================
+// USERS
+// =====================================
+
+model users {
+  id            BigInt    @id @default(autoincrement())
+  name          String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(150)
+  password_hash String
+  role          String    @default("USER") @db.VarChar(20)
+  avatar_color  String?   @db.VarChar(30)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  comments                         comments[]
+  attachments                      attachments[]
+  issues_issues_assignee_idTousers issues[]          @relation("issues_assignee_idTousers")
+  issues_issues_reporter_idTousers issues[]          @relation("issues_reporter_idTousers")
+  project_members                  project_members[]
+  projects                         projects[]
+
+  // Settings relation
+  notification_preferences notification_preferences?
+}
+
+// =====================================
+// SPRINT REPORTS
+// =====================================
+
+model sprint_reports {
+  id                     BigInt   @id @default(autoincrement())
+  sprint_id              BigInt   @unique
+  total_issues           Int
+  completed_issues       Int
+  incomplete_issues      Int
+  planned_story_points   Int
+  completed_story_points Int
+  created_at             DateTime @default(now()) @db.Timestamp(6)
+
+  sprints sprints @relation(fields: [sprint_id], references: [id], onDelete: Cascade)
+}
+
+// =====================================
+// ATTACHMENTS
+// =====================================
+
+model attachments {
+  id          BigInt   @id @default(autoincrement())
+  issue_id    BigInt
+  uploaded_by BigInt
+  file_name   String   @db.VarChar(255)
+  file_type   String   @db.VarChar(150)
+  file_size   Int
+  file_data   Bytes
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+
+  issues issues @relation(fields: [issue_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users  users  @relation(fields: [uploaded_by], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([issue_id], map: "idx_attachments_issue")
+  @@index([uploaded_by], map: "idx_attachments_user")
+}
+
+// =====================================
+// NOTIFICATION PREFERENCES
+// =====================================
+
+model notification_preferences {
+  id      BigInt @id @default(autoincrement())
+  user_id BigInt @unique
+
+  email_notifications  Boolean @default(true)
+  in_app_notifications Boolean @default(true)
+  sprint_updates       Boolean @default(true)
+  issue_updates        Boolean @default(true)
+  comment_updates      Boolean @default(true)
+
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @updatedAt @db.Timestamp(6)
+
+  users users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+// =====================================
+// APPLICATION SETTINGS
+// =====================================
+
+model application_settings {
+  id            BigInt   @id @default(autoincrement())
+  setting_key   String   @unique @db.VarChar(100)
+  setting_value Json
+  updated_by    BigInt?
+  updated_at    DateTime @updatedAt @db.Timestamp(6)
+}

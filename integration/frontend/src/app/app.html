@@ -1,0 +1,92 @@
+@if (showNavigation()) {
+
+  <header class="main-header">
+
+    <div class="brand">
+      <div class="brand-icon">SB</div>
+      <span>SprintBoard</span>
+    </div>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+
+  </header>
+
+  <div class="app-layout">
+
+    <aside class="sidebar">
+
+      <p class="sidebar-heading">WORKSPACE</p>
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active">
+        Dashboard
+      </a>
+
+      <a routerLink="/projects"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        Projects
+      </a>
+
+      @if (getProjectId(); as projectId) {
+
+        <p class="sidebar-heading">
+          PROJECT WORKSPACE
+        </p>
+
+        <a [routerLink]="['/projects', projectId]"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }">
+          Project Details
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'members']"
+           routerLinkActive="active">
+          Members
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'backlog']"
+           routerLinkActive="active">
+          Backlog
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'sprints']"
+           routerLinkActive="active">
+          Sprints
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'board']"
+           routerLinkActive="active">
+          Board
+        </a>
+
+        <a [routerLink]="['/projects', projectId, 'reports']"
+           routerLinkActive="active">
+          Reports
+        </a>
+        <a routerLink="/settings" routerLinkActive="active">
+  <span>⚙️</span>
+  Settings
+</a>
+
+      }
+
+      <div class="sidebar-footer">
+        SprintBoard v1.0
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+} @else {
+
+  <router-outlet></router-outlet>
+
+}

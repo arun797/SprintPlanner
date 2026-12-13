@@ -1,0 +1,109 @@
+
+<div class="dashboard-container">
+
+  <!-- Welcome Section -->
+  <section class="welcome-section">
+    <div>
+      <span class="welcome-label">WORKSPACE OVERVIEW</span>
+      <h1>Welcome back! 👋</h1>
+      <p>Here's what's happening with your projects today.</p>
+    </div>
+
+    <button class="create-btn" routerLink="/projects">
+      <span>＋</span> Create Project
+    </button>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-container">
+
+    <div class="stat-card">
+      <div class="stat-icon purple">📁</div>
+      <div>
+        <p>Total Projects</p>
+        <h2>{{ totalProjects }}</h2>
+        <span>Projects you manage</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon blue">📋</div>
+      <div>
+        <p>My Issues</p>
+        <h2>{{ myIssues }}</h2>
+        <span>Assigned issues</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">👥</div>
+      <div>
+        <p>Team Members</p>
+        <h2>{{ teamMembers }}</h2>
+        <span>Across your projects</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Projects Section -->
+  <section class="projects-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>My Projects</h2>
+        <p>Manage and track your active projects.</p>
+      </div>
+
+      <a routerLink="/projects" class="view-all">View all projects →</a>
+    </div>
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+    <div class="empty-message"
+         *ngIf="projects.length === 0 && !errorMessage">
+      <div class="empty-icon">📂</div>
+      <h3>No projects yet</h3>
+      <p>Create your first project to get started.</p>
+      <button class="create-btn" routerLink="/projects">
+        Create Project
+      </button>
+    </div>
+
+    <div class="project-grid" *ngIf="projects.length > 0">
+
+      <div class="project-card" *ngFor="let project of projects">
+
+        <div class="project-card-header">
+          <div class="project-icon">
+            {{ project.key?.substring(0, 1) || 'P' }}
+          </div>
+          <span class="project-key">{{ project.key }}</span>
+        </div>
+
+        <h3>{{ project.name }}</h3>
+
+        <p class="project-description">
+          {{ project.description || 'No description available.' }}
+        </p>
+
+        <div class="project-card-footer">
+          <span>👥 {{ project._count?.project_members || 0 }} Members</span>
+          <span>📋 {{ project._count?.issues || 0 }} Issues</span>
+        </div>
+
+        <button class="view-project-btn"
+                [routerLink]="['/projects', project.id]">
+          Open Project →
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
