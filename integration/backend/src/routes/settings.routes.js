@@ -7,72 +7,171 @@ import authorize, {
     authorizeGlobal
 } from "../middleware/authorize.middleware.js";
 
-import {
-    getProfile,
-    updateProfile,
-    changePassword,
-    getNotifications,
-    updateNotifications,
-    getProjectSettings,
-    updateProjectSettings,
-    getApplicationSettings,
-    updateApplicationSettings
-} from "../controllers/settings.controller.js";
+import * as controller from "../controllers/settings.controller.js";
 
 const router = express.Router();
 
+// ==========================================
+// AUTHENTICATION
+// All settings routes require login
+// ==========================================
 
-// All routes require login
 router.use(authenticate);
 
 
-// ------------------------------------
-// PERSONAL SETTINGS
-// ------------------------------------
+// ==========================================
+// 1. ACCOUNT SETTINGS
+// All authenticated users
+// ==========================================
 
-router.get("/profile", getProfile);
-router.patch("/profile", updateProfile);
+// Profile
+router.get("/profile", controller.getProfile);
+router.patch("/profile", controller.updateProfile);
 
-router.patch("/password", changePassword);
+// Password / Security
+router.patch("/password", controller.changePassword);
 
-router.get("/notifications", getNotifications);
-router.patch("/notifications", updateNotifications);
+// Notifications
+router.get("/notifications", controller.getNotifications);
+router.patch("/notifications", controller.updateNotifications);
+
+// Appearance
+router.get("/appearance", controller.getAppearance);
+router.patch("/appearance", controller.updateAppearance);
 
 
-// ------------------------------------
-// PROJECT SETTINGS
-// ------------------------------------
+// ==========================================
+// 2. PROJECT ADMIN SETTINGS
+// Project members can view
+// Project ADMIN can modify
+// ==========================================
 
-// Project ADMIN and Global ADMIN can view
+// Project details
 router.get(
     "/projects/:projectId",
     projectAccess,
-    getProjectSettings
+    controller.getProjectSettings
 );
 
-// Only Project ADMIN and Global ADMIN can update
 router.patch(
     "/projects/:projectId",
     projectAccess,
     authorize("ADMIN"),
-    updateProjectSettings
+    controller.updateProjectSettings
 );
 
 
-// ------------------------------------
-// GLOBAL APPLICATION SETTINGS
-// ------------------------------------
-
+// Project members
 router.get(
-    "/application",
-    authorizeGlobal("ADMIN"),
-    getApplicationSettings
+    "/projects/:projectId/members",
+    projectAccess,
+    controller.getProjectMembers
+);
+
+router.post(
+    "/projects/:projectId/members",
+    projectAccess,
+    authorize("ADMIN"),
+    controller.addProjectMember
 );
 
 router.patch(
-    "/application",
-    authorizeGlobal("ADMIN"),
-    updateApplicationSettings
+    "/projects/:projectId/members/:userId",
+    projectAccess,
+    authorize("ADMIN"),
+    controller.updateProjectMember
 );
+
+router.delete(
+    "/projects/:projectId/members/:userId",
+    projectAccess,
+    authorize("ADMIN"),
+    controller.removeProjectMember
+);
+
+
+// Project permissions
+router.get(
+    "/projects/:projectId/permissions",
+    projectAccess,
+    controller.getProjectPermissions
+);
+
+router.patch(
+    "/projects/:projectId/permissions",
+    projectAccess,
+    authorize("ADMIN"),
+    controller.updateProjectPermissions
+);
+
+
+// 
+// 3. GLOBAL SETTINGS
+// Only Global ADMIN
+//
+
+// Application details
+router.get(
+    "/global/application",
+    authorizeGlobal("ADMIN"),
+    controller.getApplicationSettings
+);
+
+router.patch(
+    "/global/application",
+    authorizeGlobal("ADMIN"),
+    controller.updateApplicationSettings
+);
+
+
+// Global user management
+router.get(
+    "/global/users",
+    authorizeGlobal("ADMIN"),
+    controller.getGlobalUsers
+);
+
+router.patch(
+    "/global/users/:userId",
+    authorizeGlobal("ADMIN"),
+    controller.updateGlobalUser
+);
+
+
+// Global permissions
+router.get(
+    "/global/permissions",
+    authorizeGlobal("ADMIN"),
+    controller.getGlobalPermissions
+);
+
+router.patch(
+    "/global/permissions",
+    authorizeGlobal("ADMIN"),
+    controller.updateGlobalPermissions
+);
+
+
+// System configuration
+router.get(
+    "/global/system",
+    authorizeGlobal("ADMIN"),
+    controller.getSystemConfiguration
+);
+
+router.patch(
+    "/global/system",
+    authorizeGlobal("ADMIN"),
+    controller.updateSystemConfiguration
+);
+
+
+// Maintenance mode
+router.patch(
+    "/global/maintenance",
+    authorizeGlobal("ADMIN"),
+    controller.updateMaintenanceMode
+);
+
 
 export default router;

@@ -1,0 +1,207 @@
+<section class="issues-container">
+  <div class="page-header">
+    <div>
+      <h1>Issues Management</h1>
+      <p>Create, assign, update and track project issues.</p>
+    </div>
+    <div class="header-actions">
+      <button class="reset-btn" (click)="refreshIssues()">Refresh</button>
+      <button class="create-btn" (click)="openCreateForm()">+ Create Issue</button>
+    </div>
+  </div>
+  @if (isCreateFormVisible()) {
+    <app-create-issue
+      mode="issue"
+      [projectId]="projectId"
+      [assignees]="assignees()"
+      (closeForm)="closeCreateForm()"
+      (issueCreated)="onIssueCreated()">
+    </app-create-issue>
+  }
+  <div class="summary-container">
+    <div class="summary-card total-card">
+      <span>Total Issues</span>
+      <h2>{{ totalIssues() }}</h2>
+    </div>
+    <div class="summary-card todo-card">
+      <span>To Do</span>
+      <h2>{{ todoCount() }}</h2>
+    </div>
+    <div class="summary-card progress-card">
+      <span>In Progress</span>
+      <h2>{{ inProgressCount() }}</h2>
+    </div>
+    <div class="summary-card done-card">
+      <span>Done</span>
+      <h2>{{ doneCount() }}</h2>
+    </div>
+  </div>
+  <div class="filter-container">
+    <div class="filter-group">
+      <label>Search</label>
+      <input
+        type="text"
+        placeholder="Search by title or key"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)">
+    </div>
+    <div class="filter-group">
+      <label>Type</label>
+      <select
+        [ngModel]="selectedType()"
+        (ngModelChange)="selectedType.set($event)">
+        <option value="ALL">All Types</option>
+        <option value="STORY">User Story</option>
+        <option value="TASK">Task</option>
+        <option value="BUG">Bug</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event)">
+        <option value="ALL">All Statuses</option>
+        <option value="TODO">To Do</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="DONE">Done</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Priority</label>
+      <select
+        [ngModel]="selectedPriority()"
+        (ngModelChange)="selectedPriority.set($event)">
+        <option value="ALL">All Priorities</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+        <option value="CRITICAL">Critical</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Assignee</label>
+      <select
+        [ngModel]="selectedAssignee()"
+        (ngModelChange)="selectedAssignee.set($event)">
+        <option value="ALL">All Assignees</option>
+        <option value="UNASSIGNED">Unassigned</option>
+        @for (member of assignees(); track member.id) {
+          <option [value]="member.id">{{ member.name }}</option>
+        }
+      </select>
+    </div>
+    <button class="reset-btn" (click)="resetFilters()">Reset</button>
+  </div>
+  @if (successMessage()) {
+    <p class="success-message">{{ successMessage() }}</p>
+  }
+  @if (actionError()) {
+    <p class="error-message">{{ actionError() }}</p>
+  }
+  @if (membersError()) {
+    <p class="error-message">{{ membersError() }}</p>
+    <button class="reset-btn" (click)="loadAssignees()">Retry Members</button>
+  }
+  @if (isLoading()) {
+    <p class="empty-message">Loading issues...</p>
+  }
+  @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+    <button class="reset-btn" (click)="loadIssues()">Retry</button>
+  }
+  @if (!isLoading() && !errorMessage()) {
+    <div class="table-container">
+      <div class="table-header">
+        <h2>All Issues</h2>
+        <span>{{ filteredIssues().length }} of {{ totalIssues() }} Issues</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Type</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assignee</th>
+            <th>Sprint</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (issue of filteredIssues(); track issue.id) {
+            <tr>
+              <td>
+                <a class="issue-key" [routerLink]="['/issues', issue.id]">
+                  {{ issue.key }}
+                </a>
+              </td>
+              <td>
+                <span [class]="'issue-type ' + issue.type.toLowerCase()">
+                  {{ issue.type }}
+                </span>
+              </td>
+              <td class="issue-title">{{ issue.title }}</td>
+              <td>
+                <select
+                  [class]="'priority-select ' + issue.priority.toLowerCase()"
+                  [ngModel]="issue.priority"
+                  (ngModelChange)="updatePriority(issue, $event)"
+                  [disabled]="updatingIssueId() !== null || deletingIssueId() !== null">
+                  <option value="LOW">Low</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HIGH">High</option>
+                  <option value="CRITICAL">Critical</option>
+                </select>
+              </td>
+              <td>
+                <select
+                  [class]="'status-select ' + issue.status.toLowerCase()"
+                  [ngModel]="issue.status"
+                  (ngModelChange)="updateStatus(issue, $event)"
+                  [disabled]="updatingIssueId() !== null || deletingIssueId() !== null">
+                  <option value="TODO">To Do</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="DONE">Done</option>
+                </select>
+              </td>
+              <td>
+                <select
+                  class="assignee-select"
+                  [ngModel]="issue.assignee_id"
+                  (ngModelChange)="updateAssignee(issue, $event)"
+                  [disabled]="isMembersLoading() || !!membersError() || updatingIssueId() !== null || deletingIssueId() !== null">
+                  <option [ngValue]="null">Unassigned</option>
+                  @for (member of assignees(); track member.id) {
+                    <option [ngValue]="member.id">{{ member.name }}</option>
+                  }
+                </select>
+              </td>
+              <td>{{ issue.sprint?.name || 'Backlog' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <a class="view-btn" [routerLink]="['/issues', issue.id]">
+                    Details
+                  </a>
+                  <button
+                    class="delete-btn"
+                    (click)="deleteIssue(issue)"
+                    [disabled]="deletingIssueId() !== null || updatingIssueId() !== null">
+                    {{ deletingIssueId() === issue.id ? 'Deleting...' : 'Delete' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-message">
+                No matching issues found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,6 +1,12 @@
 
+// ==========================================
+// PROJECT ROLE AUTHORIZATION
+// ==========================================
+
 const authorize = (...allowedRoles) => {
     return (req, res, next) => {
+
+        // Check authentication
         if (!req.userId) {
             return res.status(401).json({
                 success: false,
@@ -8,21 +14,30 @@ const authorize = (...allowedRoles) => {
             });
         }
 
-        if (!req.projectRole || !allowedRoles.includes(req.projectRole)) {
+        // Check project role
+        if (
+            !req.projectRole ||
+            !allowedRoles.includes(req.projectRole)
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "You do not have permission in this project"
             });
         }
 
-        next();
+        return next();
     };
 };
 
 
-// Global application role authorization
+// ==========================================
+// GLOBAL ROLE AUTHORIZATION
+// ==========================================
+
 export const authorizeGlobal = (...allowedRoles) => {
     return (req, res, next) => {
+
+        // Check authentication
         if (!req.userId) {
             return res.status(401).json({
                 success: false,
@@ -30,15 +45,20 @@ export const authorizeGlobal = (...allowedRoles) => {
             });
         }
 
-        if (!allowedRoles.includes(req.globalRole)) {
+        // Check global role
+        if (
+            !req.globalRole ||
+            !allowedRoles.includes(req.globalRole)
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "Global administrator permission required"
             });
         }
 
-        next();
+        return next();
     };
 };
+
 
 export default authorize;

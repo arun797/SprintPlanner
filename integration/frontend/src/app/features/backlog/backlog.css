@@ -395,3 +395,146 @@ tr:hover td {
     padding: 12px;
   }
 }
+.summary-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.summary-card {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  border-left: 4px solid #2563eb;
+}
+.summary-card span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+.summary-card h2 {
+  font-size: 30px;
+  margin: 12px 0 0;
+  color: #172b4d;
+}
+.story-card {
+  border-left-color: #16a34a;
+}
+.task-card {
+  border-left-color: #2563eb;
+}
+.bug-card {
+  border-left-color: #dc2626;
+}
+.points-card {
+  border-left-color: #9333ea;
+}
+.issue-type {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.story {
+  background: #dcfce7;
+  color: #15803d;
+}
+.task {
+  background: #dbeafe;
+  color: #2563eb;
+}
+.bug {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.backlog-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.backlog-table th {
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 14px 12px;
+}
+.backlog-table td {
+  padding: 14px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.backlog-table .issue-title {
+  min-width: 150px;
+  white-space: normal;
+}
+.priority-select,
+.points-select {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.priority-select {
+  font-weight: 600;
+}
+.points-select {
+  background: white;
+  color: #334155;
+}
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-btn {
+  padding: 8px 12px;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 5px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.edit-btn:hover {
+  background: #bfdbfe;
+}
+.delete-btn {
+  padding: 8px 12px;
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.delete-btn:hover {
+  background: #fecaca;
+}
+.delete-btn:disabled,
+.priority-select:disabled,
+.points-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sprint-header small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.backlog-table .sprint-actions {
+  min-width: 180px;
+}
+@media (max-width: 1000px) {
+  .summary-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .summary-container {
+    grid-template-columns: 1fr;
+  }
+}

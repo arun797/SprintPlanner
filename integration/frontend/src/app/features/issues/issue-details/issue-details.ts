@@ -22,7 +22,7 @@ import { Issue } from '../../../models/issue';
 
 import { EditIssue } from '../edit-issue/edit-issue';
 import { Comments } from '../../comments/comments';
-
+import { Attachments } from '../../attachments/attachments';
 @Component({
   selector: 'app-issue-details',
   standalone: true,
@@ -30,7 +30,8 @@ import { Comments } from '../../comments/comments';
     RouterLink,
     DatePipe,
     EditIssue,
-    Comments
+    Comments,
+    Attachments
   ],
   templateUrl: './issue-details.html',
   styleUrl: './issue-details.css'

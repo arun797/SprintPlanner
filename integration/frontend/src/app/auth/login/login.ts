@@ -27,10 +27,7 @@ export class Login {
     }).subscribe({
       next: (response) => {
         console.log('Login successful:', response);
-
-        this.router.navigate(['/success'], {
-          queryParams: { type: 'login' }
-        });
+        this.router.navigate(['/dashboard']);
       },
       error: (error) => {
         this.errorMessage =

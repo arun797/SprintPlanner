@@ -91,10 +91,11 @@ model projects {
   next_issue_number Int       @default(1)
   created_at        DateTime? @default(now()) @db.Timestamp(6)
 
-  issues          issues[]
-  project_members project_members[]
-  users           users             @relation(fields: [owner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  sprints         sprints[]
+  issues              issues[]
+  project_members     project_members[]
+  users               users                @relation(fields: [owner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sprints             sprints[]
+  project_permissions project_permissions?
 }
 
 // =====================================
@@ -137,8 +138,9 @@ model users {
   project_members                  project_members[]
   projects                         projects[]
 
-  // Settings relation
+  // Settings relations
   notification_preferences notification_preferences?
+  appearance_preferences   appearance_preferences?
 }
 
 // =====================================
@@ -209,4 +211,34 @@ model application_settings {
   setting_value Json
   updated_by    BigInt?
   updated_at    DateTime @updatedAt @db.Timestamp(6)
+}
+
+// =====================================
+// APPEARANCE PREFERENCES
+// =====================================
+
+model appearance_preferences {
+  id           BigInt   @id @default(autoincrement())
+  user_id      BigInt   @unique
+  theme        String   @default("LIGHT") @db.VarChar(20)
+  compact_mode Boolean  @default(false)
+  updated_at   DateTime @updatedAt @db.Timestamp(6)
+
+  users users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+// =====================================
+// PROJECT PERMISSIONS
+// =====================================
+
+model project_permissions {
+  id                          BigInt   @id @default(autoincrement())
+  project_id                  BigInt   @unique
+  allow_member_issue_creation Boolean  @default(true)
+  allow_member_issue_movement Boolean  @default(true)
+  allow_member_comments       Boolean  @default(true)
+  created_at                  DateTime @default(now()) @db.Timestamp(6)
+  updated_at                  DateTime @updatedAt @db.Timestamp(6)
+
+  projects projects @relation(fields: [project_id], references: [id], onDelete: Cascade)
 }

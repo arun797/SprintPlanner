@@ -3,6 +3,11 @@ import prisma from "../config/prisma.js";
 
 const projectAccess = async (req, res, next) => {
     try {
+
+        // ======================================
+        // 1. CHECK AUTHENTICATION
+        // ======================================
+
         const userId = req.userId;
 
         if (!userId) {
@@ -12,15 +17,22 @@ const projectAccess = async (req, res, next) => {
             });
         }
 
+
+        // ======================================
+        // 2. GET PROJECT ID
+        // ======================================
+
         let projectId;
 
-        // Routes: /projects/:projectId/...
         if (req.params.projectId) {
-            projectId = req.params.projectId;
-        }
 
-        // Routes: /sprints/:id/...
-        else if (req.params.id) {
+            projectId = req.params.projectId;
+
+        } else if (req.params.id) {
+
+            // When route contains sprint ID,
+            // get its related project ID.
+
             const sprintId = req.params.id;
 
             if (!/^\d+$/.test(sprintId)) {
@@ -47,27 +59,67 @@ const projectAccess = async (req, res, next) => {
             }
 
             projectId = sprint.project_id.toString();
+
         }
 
-        if (!projectId || !/^\d+$/.test(projectId)) {
+
+        // ======================================
+        // 3. VALIDATE PROJECT ID
+        // ======================================
+
+        if (
+            !projectId ||
+            !/^\d+$/.test(String(projectId))
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid project ID"
             });
         }
 
-        req.projectId = projectId;
+        req.projectId = String(projectId);
 
-        // Global ADMIN has application-wide project access.
-        // This is virtual project-admin access; it does not
-        // create a project_members database record.
+
+        // ======================================
+        // 4. CHECK PROJECT EXISTS
+        // ======================================
+
+        const project = await prisma.projects.findUnique({
+            where: {
+                id: BigInt(projectId)
+            },
+            select: {
+                id: true,
+                owner_id: true
+            }
+        });
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+
+        // ======================================
+        // 5. GLOBAL ADMIN ACCESS
+        // ======================================
+
         if (req.globalRole === "ADMIN") {
+
             req.projectRole = "ADMIN";
-            req.userRole = "ADMIN"; // Backward compatibility
+            req.userRole = "ADMIN";
+            req.isGlobalAdmin = true;
+
             return next();
         }
 
-        // Normal users must be members of this project.
+
+        // ======================================
+        // 6. CHECK PROJECT MEMBERSHIP
+        // ======================================
+
         const membership = await prisma.project_members.findUnique({
             where: {
                 project_id_user_id: {
@@ -80,6 +132,7 @@ const projectAccess = async (req, res, next) => {
             }
         });
 
+
         if (!membership) {
             return res.status(403).json({
                 success: false,
@@ -87,18 +140,26 @@ const projectAccess = async (req, res, next) => {
             });
         }
 
-        req.projectRole = membership.role;
-        req.userRole = membership.role; // Backward compatibility
 
-        next();
+        // ======================================
+        // 7. ASSIGN PROJECT ROLE
+        // ======================================
+
+        req.projectRole = membership.role;
+        req.userRole = membership.role;
+        req.isGlobalAdmin = false;
+
+        return next();
 
     } catch (error) {
+
         console.error("PROJECT ACCESS ERROR:", error);
 
         return res.status(500).json({
             success: false,
             message: "Project access verification failed"
         });
+
     }
 };
 

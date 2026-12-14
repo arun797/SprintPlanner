@@ -2,68 +2,154 @@
 import express from "express";
 import cors from "cors";
 
+import authenticate from "./middleware/auth.middleware.js";
+
+// ROUTE IMPORTS
+import authRoutes from "./routes/auth.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 import memberRoutes from "./routes/member.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
-
-// Authentication middleware
-import authenticate from "./middleware/auth.middleware.js";
-
-// Existing routes
-import authRoutes from "./routes/auth.routes.js";
 import issueRoutes from "./routes/issue.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
+import attachmentRoutes from "./routes/attachment.routes.js";
 
-// Intern C routes
 import sprintRoutes from "./routes/sprint.routes.js";
 import boardRoutes from "./routes/board.routes.js";
 import reportRoutes from "./routes/report.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
+
+// EXPRESS APP
 const app = express();
-
-app.use("/api/settings", settingsRoutes);
-
-// BigInt JSON serialization
+// MIDDLEWARE
+// Convert BigInt values into strings in JSON responses
 app.set("json replacer", (key, value) => {
     return typeof value === "bigint"
         ? value.toString()
         : value;
 });
 
-// Global middleware
 app.use(cors());
+
 app.use(express.json());
 
-// Health API
+
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 app.get("/api/health", (req, res) => {
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
         message: "SprintBoard API is running"
     });
 });
 
-// Authentication routes - Public signup/login
+
+// ==========================================
+// AUTH ROUTES
+// ==========================================
+
 app.use("/api/auth", authRoutes);
 
-// Dashboard
-app.use("/api/dashboard", authenticate, dashboardRoutes);
 
-// Intern A - Projects and Members
-app.use("/api/projects", authenticate, projectRoutes);
-app.use("/api/projects", authenticate, memberRoutes);
+// ==========================================
+// DASHBOARD ROUTES
+// ==========================================
 
-// Intern B - Issues and Backlog
+app.use(
+    "/api/dashboard",
+    authenticate,
+    dashboardRoutes
+);
+
+
+// ==========================================
+// PROJECT ROUTES
+// ==========================================
+
+app.use(
+    "/api/projects",
+    authenticate,
+    projectRoutes
+);
+
+app.use(
+    "/api/projects",
+    authenticate,
+    memberRoutes
+);
+
+
+// ==========================================
+// ISSUE ROUTES
+// ==========================================
+
 app.use("/api", issueRoutes);
 
-// Intern B - Comments
+
+// ==========================================
+// COMMENT ROUTES
+// ==========================================
+
 app.use("/api", commentRoutes);
 
-// Intern C - Sprints, Board and Reports
-app.use("/api", authenticate, sprintRoutes);
-app.use("/api", authenticate, boardRoutes);
-app.use("/api", authenticate, reportRoutes);
 
-// 404 Error Handler
+// ==========================================
+// ATTACHMENT ROUTES
+// ==========================================
+
+app.use("/api", attachmentRoutes);
+
+
+// ==========================================
+// SPRINT ROUTES
+// ==========================================
+
+app.use(
+    "/api",
+    authenticate,
+    sprintRoutes
+);
+
+
+// ==========================================
+// BOARD ROUTES
+// ==========================================
+
+app.use(
+    "/api",
+    authenticate,
+    boardRoutes
+);
+
+
+// ==========================================
+// REPORT ROUTES
+// ==========================================
+
+app.use(
+    "/api",
+    authenticate,
+    reportRoutes
+);
+
+
+// ==========================================
+// SETTINGS ROUTES
+// Authentication is already applied
+// inside settings.routes.js
+// ==========================================
+
+app.use(
+    "/api/settings",
+    settingsRoutes
+);
+
+
+// ==========================================
+// 404 HANDLER
+// ==========================================
+
 app.use((req, res) => {
     return res.status(404).json({
         success: false,
@@ -71,23 +157,30 @@ app.use((req, res) => {
     });
 });
 
-// Global Error Handler
+
+// ==========================================
+// GLOBAL ERROR HANDLER
+// ==========================================
+
 app.use((error, req, res, next) => {
 
     if (res.headersSent) {
         return next(error);
     }
 
-    console.error(error);
+    console.error("GLOBAL ERROR:", error);
 
     const status = error.status === 400 ? 400 : 500;
 
     return res.status(status).json({
         success: false,
-        message: status === 400
-            ? "Invalid request body"
-            : "Internal server error"
+        message:
+            status === 400
+                ? "Invalid request body"
+                : "Internal server error"
     });
+
 });
+
 
 export default app;
